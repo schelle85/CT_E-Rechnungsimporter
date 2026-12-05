@@ -20,6 +20,11 @@ Der [Releaseentwurf](docs/RELEASE-VORBEREITUNG.md) nennt den Umfang,
 offene Nachweise und die Unterlagen für die bestätigte Übergabe am Dienstag, 08.12.2026.
 Ein endgültiger Tag oder GitHub-Release ist noch nicht veröffentlicht.
 
+Der [Verbesserungsnachtrag zur Kundenbesprechung](docs/NACHTRAG-VERBESSERUNGEN.md)
+und seine [PDF-Fassung](docs/handbuecher/Nachtrag-Verbesserungen.pdf)
+bündelt auch ältere offene Wünsche und unterscheidet sie vom vorhandenen Umfang.
+Er ist ein Besprechungsentwurf ohne Umsetzungsfreigabe.
+
 ## Projektstatus
 
 **Bereitgestellt am 27. November 2026:** Auch Fehler-,
