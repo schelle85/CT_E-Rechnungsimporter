@@ -9,10 +9,14 @@ internen Webportal für Protokolle, Fehler und Dubletten.
 
 ## Releasevorbereitung
 
-RC04 und RC05 sind seit dem 26.11.2026 in Vorbereitung. Der lesende Betriebsabgleich
-bestätigt den unten genannten Programmstand, HTTPS, Datenbank, SMB und acht Timer.
-Handbuch, technische Unterlage und Wartungsnachtrag werden auf diesen Stand
-aktualisiert. Der [Releaseentwurf](docs/RELEASE-VORBEREITUNG.md) nennt den Umfang,
+RC05 wird am 05.12.2026 für die Übergabe fortgeschrieben. Der Wartungslauf vom
+29.11. ist mit Paketabschluss, Neustart und Wiederanlauf nachgeprüft. Ein neuer
+DNS-bedingter Mountfehler beim Start am 05.12. wurde im vorhandenen Wiederanlauf
+behoben; CIFS, acht Timer, Graph-Zulassung und frische Statusbelege sind bestätigt.
+Handbuch, technische Unterlage und
+Wartungsnachtrag sind auf Programmquelle 3aab05c/008 aktualisiert und als
+44 PDF-Seiten (26 Nutzerhandbuch, 15 Technik, 3 Wartung) geprüft.
+Der [Releaseentwurf](docs/RELEASE-VORBEREITUNG.md) nennt den Umfang,
 offene Nachweise und die Unterlagen für die bestätigte Übergabe am Dienstag, 08.12.2026.
 Ein endgültiger Tag oder GitHub-Release ist noch nicht veröffentlicht.
 

@@ -1,7 +1,7 @@
 # PDF-Unterlagen
 
-Stand: 26. November 2026, RC05-Vorbereitung. Die Quellen und PDFs werden gezielt
-auf den gelieferten Stand 5ad0a2c/008 fortgeschrieben. Frühere AP09-/AP11-Pakete
+Stand: 5. Dezember 2026, RC05-Übergabeentwurf. Die Quellen und PDFs werden gezielt
+auf den gelieferten Stand 3aab05c/008 fortgeschrieben. Frühere AP09-/AP11-Pakete
 sind in Git erhalten. ORGA prüft die aktuellen Dokumente und gerenderten Seiten;
 REVIEW prüft ausschließlich Code. Die Kunden- und Releaseabnahme bleibt offen.
 
@@ -11,9 +11,10 @@ REVIEW prüft ausschließlich Code. Die Kunden- und Releaseabnahme bleibt offen.
   24 Kapitel, zwölf synthetische Bildschirmbilder und 26 Seiten.
 - Ein vertrauliches Betriebsblatt wird separat übergeben und gehört nicht ins Repository.
 - Gesonderter [Wartungsnachtrag als Markdown](../WARTUNGSNACHTRAG.md) und
-  [PDF](Wartungsnachtrag.pdf), Stand 26.11.2026: qualifiziert
+  [PDF](Wartungsnachtrag.pdf), Stand 05.12.2026: qualifiziert
   bereitgestellte Wartung und bestätigter Sonntagstimer mit aktiver lesender
-  Nachkontrolle um 03:30 Europe/Berlin; erster vollständiger regulärer Lauf offen.
+  Nachkontrolle um 03:30 Europe/Berlin. Vollständiger Lauf vom 29.11. mit APT,
+  Neustart und Wiederanlauf nachgeprüft; zusätzlicher Wiederanlauf vom 05.12. bestätigt.
   Der verspätete Versuch vom 22.11. endete vor APT.
 
 ## Reproduzierbarer Build
@@ -27,7 +28,7 @@ separaten festen Prüfbericht; diese Werkzeugversionen sind keine Produktabhäng
 Vom Repositoryverzeichnis aus:
 
 ```text
-python -I -B tools/build_technical_pdf.py --document-label "RC05 | Dokumentstand 26.11.2026"
+python -I -B tools/build_technical_pdf.py --document-label "RC05 | Dokumentstand 05.12.2026"
 ```
 
 Für das separat verwaltete Betriebsblatt sind Pfade ausdrücklich wählbar:
@@ -55,7 +56,7 @@ Paketverträge werden nicht mit eingebettet.
 ## Nutzerhandbuch bauen
 
 ```text
-python -I -B tools/build_technical_pdf.py --handbook --input docs/HANDBUCH-ZUM-PRODUKT.md --output docs/handbuecher/Handbuch-zum-Produkt.pdf --document-label "RC05 | Dokumentstand 26.11.2026"
+python -I -B tools/build_technical_pdf.py --handbook --input docs/HANDBUCH-ZUM-PRODUKT.md --output docs/handbuecher/Handbuch-zum-Produkt.pdf --document-label "RC05 | Dokumentstand 05.12.2026"
 ```
 
 Der kleine Handbuchmodus ergänzt eingebettete PNGabbildungen mit Bildunterschriften,
@@ -72,7 +73,7 @@ Schriften, Stile, Markdownparser und Linkauflösung des vorhandenen Renderers.
 Er ergänzt nur AP10-Metadaten/Fußzeile und drei kurze Themenblätter:
 
 ```text
-python -I -B tools/build_maintenance_pdf.py --document-label "RC05 | Dokumentstand 26.11.2026"
+python -I -B tools/build_maintenance_pdf.py --document-label "RC05 | Dokumentstand 05.12.2026"
 ```
 
 Ohne den optionalen Parameter bleiben die historischen Fußzeilen erhalten.

@@ -1,6 +1,28 @@
 # Betriebsstand
 
-## Aktueller Stand: 18. November 2026, AP12 / AP10 installiert und eingeplant
+## Aktueller Stand: 5. Dezember 2026, RC05-Übergabeentwurf
+
+Bereitgestellte Programmquelle ist
+`3aab05cc38c6b90b63d5b6faa162e11e91a11fb7`, Schema 008. Alle sieben automatischen
+Mailarten verwenden den gemeinsamen HTML-Rahmen. Eng geprüfte PDF-/Hybridwarnungen
+erlauben die unveränderte Originalablage bei unterstützter eingebetteter XRechnung;
+harte Struktur-/Sicherheitsfehler und die OCR-Grenze bleiben erhalten.
+
+Der tatsächliche Wartungslauf vom 29.11. wurde am 05.12. mit erfolgreichem
+Paketabschluss, erforderlichem Neustart und Wiederanlauf nachgeprüft. Der neue
+DNS-/SMB-Startblocker vom 05.12. wurde über den bestehenden Wiederanlauf behoben;
+CIFS, acht Timer, Graph-Zulassung und frische Statusbelege am aktuellen Boot sind
+bestätigt. Historische grüne Belege ersetzen diese Prüfung nicht. Nächste reguläre Wartung am 06.12.,
+03:00 Europe/Berlin; bestehende lesende Nachkontrolle um 03:30.
+
+Die verwaltete Altkeybereinigung ist seit 24.11. bestätigt. Zukünftige reguläre
+Graph-Erneuerung und vollständiger VM-/Offsite-Restore sind eigene Betriebsnachweise.
+Der Restore ist Schelle für die bestätigte Vor-Ort-Übergabe am 08.12. zugeordnet,
+aber noch nicht durchgeführt. Aktuelle Kunden-/Wochenberichtsabnahme und endgültige
+Releasefreigabe bleiben offen. Führend sind [Releasevorbereitung](RELEASE-VORBEREITUNG.md),
+[Technikdokumentation](TECHNISCHE-DOKUMENTATION.md) und [KI-Wiedereinstieg](KI-DOKUMENTATION.md).
+
+## Historischer Stand: 18. November 2026, AP12 / AP10 installiert und eingeplant
 
 Produktlaufzeit `d9f32a5a9c9fb642f59a13ed2550f74532fc3ebe`, Schema008.
 Echter zweiter Graphwechsel committed/new mit drei Verbrauchern, eigenem

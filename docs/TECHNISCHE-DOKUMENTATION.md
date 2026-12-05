@@ -2,8 +2,8 @@
 
 CT E-Rechnungsimporter
 
-Dokumentversion: RC05-Vorbereitung, 26. November 2026. Technische Betriebs- und Übergabeunterlage.
-Programmstand: `5ad0a2c01490eaaafc65e4229298d8e074710bef`, Datenbankschema `008`.
+Dokumentversion: RC05-Übergabeentwurf, 5. Dezember 2026. Technische Betriebs- und Übergabeunterlage.
+Programmstand: `3aab05cc38c6b90b63d5b6faa162e11e91a11fb7`, Datenbankschema `008`.
 Die Dokumentversion bezeichnet diese Unterlage; sie ist keine neue Programmversion.
 
 ## 1. Geltung und Übergabestatus
@@ -16,8 +16,13 @@ Schlüssel, Empfänger und Sicherungsorte werden getrennt vertraulich verwaltet.
 
 Diese RC05-Fortschreibung ergänzt die zuvor geprüfte AP09-Ausgabe. Das vollständige
 [Nutzerhandbuch](HANDBUCH-ZUM-PRODUKT.md) und die wöchentliche Linuxwartung sind
-vorhanden. Der Betrieb wurde am 26.11.2026 lesend bestätigt; eine endgültige
-Releasefreigabe oder neue Kundenabnahme folgt daraus nicht. ORGA übernimmt die
+vorhanden. Die Programmquelle wurde am 27.11.2026 bereitgestellt; der vollständige
+Wartungslauf vom 29.11. einschließlich Neustart und Wiederanlauf wurde am 05.12.
+nachgeprüft. Nach einem DNS-bedingten Mountfehler beim zusätzlichen Start am
+05.12. wurde der bestehende Wiederanlauf ausgeführt: CIFS, acht Timer,
+Graph-Zulassung und frische Statusbelege am aktuellen Boot sind bestätigt.
+Eine endgültige Releasefreigabe oder neue
+Kundenabnahme ist damit nicht erteilt. ORGA übernimmt die
 Dokumentprüfung; REVIEW prüft ausschließlich Code. Aktuelle Freigabepunkte stehen
 in der [Releasevorbereitung](RELEASE-VORBEREITUNG.md).
 
@@ -243,6 +248,22 @@ abgelegt. Unklarheiten können ausdrücklich je zulässigem Anhang zugeordnet we
 strukturelle Widersprüche und technische Sperren lassen sich damit nicht umgehen.
 Es gibt kein automatisches Lernen aus einzelnen Benutzerentscheidungen.
 
+Der bereitgestellte Hybridfix erlaubt genau zwei zusätzliche Warncodes:
+`pdf_stream_missing_checksum` und `hybrid_xrechnung_metadata_version`.
+Eine eng begrenzte Flate-Warnung wird nur bei vollständig dekodierbaren,
+gebundenen Datenströmen und weiterhin bestandenen Struktur-, XML-, Profil-,
+Aktions- und Ressourcenprüfungen akzeptiert. Eine abweichende XMP-Version wird
+nur im geprüften Hybridkontext mit eindeutig unterstützter eingebetteter
+CII-XRechnung gewarnt. Ungebundene ICC-Ströme oder aktive PDF-Aktionen werden
+dadurch nicht freigegeben. Ein pauschaler Rückfall auf gewöhnliche PDF-Erkennung
+findet nicht statt. Originalbytes und Erstbefund bleiben erhalten; aktuelle
+Warnhinweise werden im bestehenden Befund angezeigt.
+
+PDFs dürfen höchstens 30 Seiten enthalten. Für die OCR-Grenze von zehn Seiten
+zählen nur Seiten ohne brauchbare Textschicht. Mehr als zehn OCR-bedürftige
+Seiten führen zu `ocr_page_limit`; eine vorhandene Textschicht wird zuerst
+ausgelesen. Beilagen werden durch diese Grenze nicht automatisch ignoriert.
+
 Ablage und Dublettenerkennung verwenden das vorhandene AP04register. Name und
 Bytegröße bestimmen Dubletten innerhalb der aktuellen Kalenderwoche. Andere
 Namenskonflikte erhalten einen Zusatz; vorhandene Dateien werden nicht überschrieben.
@@ -275,9 +296,10 @@ Manifest und Bytes, ist lesend, erlaubt zwei parallele Originalantworten bis je
 
 ## 9. Zeitpläne, Sperren und Ressourcen
 
-Am datierten Betriebsstand sind sieben systemd-Timer aktiv und enabled. Kalender
+Am 05.12. sind acht systemd-Timer aktiv und enabled. Die sieben Anwendungstimer
 verwenden `Europe/Berlin`, persistente Fälligkeiten, eine Sekunde Genauigkeit und
-keine zufällige Verzögerung. Gespeicherte GUIzeiten sind allein kein Nachweis eines
+keine zufällige Verzögerung. Der zusätzliche Wartungstimer holt verpasste Läufe
+nicht nach. Gespeicherte GUIzeiten sind allein kein Nachweis eines
 laufenden Hosttimers. Maßgeblich sind tatsächliche Units und frischer gebundener Status.
 
 | Timer | Fälligkeit |
@@ -381,8 +403,9 @@ explizite Rootzuordnung; ein Hash allein beweist keinen Besitz. Aktive Operation
 Pause, unbestätigter Job oder unklare Entfernung sperren weitere Wirkung.
 Ein unbekanntes removeKey wird nicht blind wiederholt. Boot setzt die Frist nicht
 neu. Versiegelte Historie und öffentliche Retirementbelege bleiben nach der
-zulässigen Löschung privater Altbytes erhalten. Spätere produktive Bereinigung
-ist zum Dokumentstand noch nicht nachgewiesen.
+zulässigen Löschung privater Altbytes erhalten. Die produktive verwaltete
+Altkeybereinigung ist am 24.11.2026 bestätigt; spätere künftige Bereinigungen
+benötigen jeweils eigene aktuelle Belege.
 
 Sind alle nutzbaren Appzertifikate abgelaufen oder fehlen die passenden privaten
 Bytes, kann die normale Selbstrotation nicht helfen. Dann ist ein eigener
@@ -415,9 +438,12 @@ Berichts verschickt keine Mail. Ein akzeptiertes HTTP202 belegt Graphannahme,
 keinen Empfang beim Empfänger. Bei unbekanntem Sendeausgang vorhandenen Slot und
 Status abgleichen; kein erneuter Testversand als Diagnoseersatz. Bei Graphausfall
 kann der gleiche Graphweg keine Ausfallmail garantieren; Portal und Hostkontrolle
-bleiben erforderlich. Tages- und Wochenberichte werden seit der Bereitstellung
-vom 24.11.2026 als HTML im Portalstil erzeugt. Die fachliche und visuelle Abnahme
-der ersten regulär neu erzeugten Berichte in Outlook bleibt gesondert offen.
+bleiben erforderlich. Seit dem 27.11.2026 verwenden alle sieben Meldungsarten
+denselben HTML-Rahmen `ap07-3`: Zertifikat, Tag, Woche, Fehler, Ausfall,
+Wiederherstellung und Test. Der zentrale Versandpfad und die Reservierungsregeln
+bleiben unverändert. Die Portalvorschau isoliert HTML in einem gesperrten iframe;
+historische Textvorschauen bleiben lesbar. Neue Tagesberichte und deren
+Outlook-Layout sind bestätigt; die fachliche Wochenberichtsabnahme bleibt offen.
 
 | Beobachtung | Nächster technischer Schritt |
 | --- | --- |
@@ -499,7 +525,7 @@ Die konkreten Ansprechpartner und Eskalationskontakte werden vertraulich überge
 AP10 ist installiert: Linuxwartung sonntags um 03:00 Uhr Europe/Berlin,
 mit bedarfsabhängigem Neustart und lesender Nachkontrolle um 03:30 Uhr.
 Der verspätete Start am 22.11. endete vor der Paketinstallation; der reguläre
-vollständige Sonntagslauf bleibt nachzuweisen. Wartungsneustarts sind mit
+vollständige Lauf vom 29.11. ist belegt. Künftige Wartungsneustarts sind mit
 laufenden Rotationen zu koordinieren. Einzelheiten und Zeitgrenzen enthält der
 [Wartungsnachtrag](WARTUNGSNACHTRAG.md). Datenbankschema- oder Anwendungsupgrades
 werden dadurch nicht automatisch freigegeben.
@@ -527,8 +553,9 @@ erhaltener Pause; dort wurde die API gezielt neu erzeugt, DB/Nginx blieben erhal
 Dies wird nicht als vollständig abgeschlossener neuer Wechsel umgedeutet.
 
 Offen bleiben der zukünftige reguläre Erneuerungsauslöser, vollständiger
-VM-/Offsite-Restore, der vollständige Sonntagswartungslauf, erste reguläre Berichte
-in Outlook und die fachliche Abnahme am aktuellen Stand mit beiden AD-Rollen.
+VM-/Offsite-Restore, der nächste reguläre Wartungslauf und die fachliche Abnahme am aktuellen Stand
+mit beiden AD-Rollen einschließlich Wochenbericht. Der Sonntagslauf vom 29.11.
+ist mit APT-Abschluss, erforderlichem Neustart und Wiederanlauf belegt.
 Die RC03-Korrektur der Betriebsanzeige ist bereitgestellt: Gemeinsam fällige
 Inbox-/Korrekturtrigger werden anhand gebundener tatsächlicher Laufbelege
 zugeordnet. Eine vorgemerkte Aufgabe wird als zurückgestellt erklärt, nicht als
@@ -555,7 +582,7 @@ ReportLab und dessen eingebettete Vera-Schriften, erzeugt Inhaltsverzeichnis,
 Lesezeichen und Seitenzahlen ohne Netzwerkzugriff. Aufruf im Repository:
 
 ```text
-python -I -B tools/build_technical_pdf.py --document-label "RC05 | Dokumentstand 26.11.2026"
+python -I -B tools/build_technical_pdf.py --document-label "RC05 | Dokumentstand 05.12.2026"
 ```
 
 Die Ausgabe liegt unter `docs/handbuecher/Technische-Dokumentation.pdf`. Für

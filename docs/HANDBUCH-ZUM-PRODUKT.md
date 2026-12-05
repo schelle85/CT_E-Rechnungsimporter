@@ -2,8 +2,8 @@
 
 CT E-Rechnungsimporter - für Anwender und kundenseitige Administratoren
 
-Dokumentstand: 26. November 2026, RC05-Vorbereitung. Programmstand:
-`5ad0a2c01490eaaafc65e4229298d8e074710bef`, Datenbankschema 008.
+Dokumentstand: 5. Dezember 2026, RC05-Übergabeentwurf. Programmstand:
+`3aab05cc38c6b90b63d5b6faa162e11e91a11fb7`, Datenbankschema 008.
 
 Dieses Handbuch beschreibt die gelieferte Oberfläche für die Rollen Lesen und
 Verwaltung. Die Abbildungen zeigen diese Oberfläche mit ausschließlich synthetischen
@@ -177,6 +177,17 @@ Rechnungsstellers. Diesen erst bei bestätigtem Dateifehler um eine korrigierte
 Rechnung bitten. Bei mehreren Anhängen gelten die Hinweise jeweils für die
 betroffene Datei; erfolgreich abgelegte Anhänge bleiben erhalten.
 
+Erkannte Rechnungen können mit Warnung abgelegt werden. **PDF-Strukturprüfung**
+bezeichnet einen vollständig lesbaren Datenstrom mit unvollständigem
+Prüfsummenabschluss; **PDF-Metadaten** eine abweichende Hybridversion bei erkannter
+eingebetteter XRechnung. Das Original bleibt unverändert. Andere Struktur- oder
+Sicherheitsfehler bleiben gesperrt; Lesbarkeit allein erlaubt keine Freigabe.
+Warnungen sind keine vollständige Bestätigung der Formatkonformität.
+
+Es gelten höchstens 30 PDF-Seiten und zehn OCR-bedürftige Seiten ohne brauchbare
+Textschicht. Eine lange Beilage kann deshalb Failed auslösen, obwohl die Rechnung
+bereits abgelegt ist. Solche Anhänge werden nicht allein wegen ihres Namens ignoriert.
+
 | Status | Wie Sie ihn lesen |
 | --- | --- |
 | Wartet / In Bearbeitung | Der Vorgang ist registriert oder wird bearbeitet. Zunächst den nächsten Lauf abwarten. |
@@ -192,10 +203,6 @@ Stand. **Technische Angaben und Verlauf** lässt sich aufklappen. Dort finden Si
 Vorgangs-/Anhangskennung, Bytegröße, Fingerabdruck, Erstbefund, aktuellen Befund,
 Fehlercode, Dateibeleg und Bestätigung des Mailabschlusses. Diese Angaben helfen
 der Betreuung; Sie müssen sie im Normalfall nicht selbst technisch interpretieren.
-
-Schließen Sie den Dialog mit dem Kreuz. Während eine Aktion übermittelt wird,
-kann das Schließen vorübergehend gesperrt sein. Änderungen und Meldungen erst
-abwarten; ein erneuter Klick macht einen Vorgang nicht schneller.
 
 ## 6. Kategorien, Mailziele und Fahne
 
@@ -272,6 +279,10 @@ des Postfachimports. Dafür auch Vorgänge und Betriebsstatus prüfen.
 Der Dialog zeigt links das verfügbare Original. PDF-Dateien erscheinen in der
 PDF-Anzeige des Browsers. Rechts wechseln Sie zwischen den Anhängen; prüfen Sie
 vor einer Entscheidung den Namen des tatsächlich ausgewählten Anhangs.
+
+Das Original wird beim Öffnen geprüft aus dem Postfach abgerufen. Bei größeren
+Dateien oder einer langsamen Verbindung kann die Anzeige deshalb etwas dauern.
+Warten Sie den Abruf zunächst ab, bevor Sie mehrere Vorschauen gleichzeitig öffnen.
 
 ![Abbildung 5: Oberer Ausschnitt der echten PDF-Anzeige mit einem eigens erzeugten, rein synthetischen Dokument.](bilder/ap11/05-original.png)
 
@@ -530,6 +541,11 @@ Portalhinweise und Betreuung bleiben erforderlich.
 
 ## 17. Testmail und Versandverlauf
 
+Zertifikats-, Tages-, Wochen-, Fehler-, Ausfall-, Erholungs- und Testmeldungen
+verwenden denselben gestalteten HTML-Rahmen. Technische Fehlercodes bleiben
+zur eindeutigen Zuordnung erhalten. Eine ältere bereits versendete Nachricht wird
+durch eine Vorlagenänderung nicht nachträglich verändert oder erneut versendet.
+
 Eine Testmail ist ein ausdrücklicher Versandauftrag der Verwaltung. Sie prüft
 den festen vorgesehenen Text und die **gespeicherten** Empfänger. Es gibt keinen
 freien Maileditor und keine zusätzliche manuelle Berichtssendefunktion.
@@ -785,7 +801,8 @@ keine Journale, Mails oder Browserdaten zur vermeintlichen Fehlerbeseitigung.
 Die Anleitung beschreibt die vorhandenen Möglichkeiten. Sie fügt keine Lernfunktion,
 Sammelkorrektur, Exportfunktion, DMSintegration oder zusätzliche Erkennungsgarantie hinzu.
 Tages- und Wochenberichte werden seit dem 24.11.2026 im Portalstil erzeugt;
-die erste reguläre Outlook-Abnahme bleibt offen. Die wöchentliche Linuxwartung
+das Tagesberichtslayout ist in Outlook geprüft, die fachliche Wochenabnahme
+bleibt offen. Die wöchentliche Linuxwartung
 ist eingerichtet. Der [Wartungsnachtrag](WARTUNGSNACHTRAG.md) erklärt Termin,
 Portalunterbrechung und Nachkontrolle. Diese Abläufe benötigen keine zusätzlichen
 Nutzerknöpfe.
@@ -794,10 +811,12 @@ Historische Prüfungen und aktueller Betrieb sind getrennt dokumentiert. Es gibt
 eine historische echte AD-Kundenabnahme sowie isolierte Oberflächenprüfungen;
 die synthetischen Handbuchbilder behaupten keine neue echte Kundenanmeldung.
 Die verwaltete Altkeybereinigung wurde am 24.11. bestätigt. Der künftige reguläre
-Erneuerungsauslöser, vollständige VM-/Offsite-Restore, vollständige Sonntagswartung
-und fachliche Erkennungsrestfälle bleiben im
+Erneuerungsauslöser, vollständige VM-/Offsite-Restore und fachliche
+Erkennungsrestfälle bleiben im
 jeweils dokumentierten Umfang offen. Das Handbuch erklärt die Bedienung und
 erteilt keine neue Betriebs- oder Gesamtfreigabe.
+Die Wartung vom 29.11. ist mit Paketabschluss, Neustart und Wiederanlauf belegt;
+der nächste reguläre Lauf am 06.12. benötigt seine eigene Nachkontrolle.
 
 Technische Administration, Sicherung, Wiederherstellung und Operatorbefehle stehen
 in der [technischen Dokumentation](TECHNISCHE-DOKUMENTATION.md) beziehungsweise

@@ -1,5 +1,21 @@
 # Dokumentationslieferungen
 
+## Aktuelle RC05-Fortschreibung vom 05.12.2026
+
+Für die bestätigte Übergabe am 08.12.2026 werden eine führende Nutzeranleitung,
+technische Dokumentation und Wartungsnachtrag jeweils als Markdown/PDF sowie
+der KI-Wiedereinstieg als Markdown gepflegt. Programmquelle ist 3aab05c mit
+Schema 008. Die Unterlagen erklären die eng geprüften Hybridwarnungen, alle
+sieben HTML-Mailarten, die Grenzen von OCR und manuellen Zuordnungen sowie den
+aktuellen Betriebs- und Abnahmestand. ORGA erzeugt und sichtet alle PDF-Seiten;
+REVIEW prüft ausschließlich neue konkrete Code-/Konfigurationsänderungen.
+Die einmaligen früheren Dokumentprüfungen werden nicht erneut beauftragt.
+Release, Kundenabnahme und vollständiger Restore werden nicht vorweggenommen.
+
+Die folgenden Abschnitte halten die historischen Lieferungen bis 18.11. fest.
+Frühere Programmquellen oder damals offene Nachweise ersetzen nicht den aktuellen
+Stand in der [Releasevorbereitung](RELEASE-VORBEREITUNG.md).
+
 Stand: 18. November 2026. AP09 ist zur Abschlussdokumentation freigegeben.
 Vollständige Technikquelle/PDF und KI-Wiedereinstieg sind erstellt und gemeinsam
 einmalig abschließend mit PASS geprüft; siehe [AP09-Übergabe](AP09-UEBERGABE.md). AP10 ist am 18.11.2026 qualifiziert bereitgestellt; Sonntagstimer seit 11:24:12 Europe/Berlin aktiv. Erster echter Sonntags-/Bedarfsbootlauf offen. AP11 ist seit 17.11.2026 freigegeben; vollständige Nutzeranleitung

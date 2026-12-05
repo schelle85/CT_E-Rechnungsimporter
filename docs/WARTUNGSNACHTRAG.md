@@ -1,11 +1,12 @@
 # Wartungsnachtrag
 
-Für Nutzer und Betreiber des E-Rechnungsimporters. Stand: 26. November 2026.
+Für Nutzer und Betreiber des E-Rechnungsimporters. Stand: 5. Dezember 2026.
 Ergänzung zum gelieferten Nutzerhandbuch und zur technischen Dokumentation.
 Die Wartung ist installiert, qualifiziert geprüft und seit **18.11.2026,
 11:24:12 Uhr Europe/Berlin** regelmäßig eingeplant. Am 22.11. wurde die
 Wartung wegen des gespeicherten VM-Zustands verspätet ausgelöst und vor der
-Paketinstallation beendet. Ein vollständiger regulärer Sonntagslauf steht noch aus.
+Paketinstallation beendet. Der reguläre Lauf vom 29.11. ist einschließlich
+Paketabschluss, erforderlichem Neustart und Wiederanlauf nachgewiesen.
 
 ## Termin, Umfang und Portalunterbrechung
 
@@ -65,8 +66,8 @@ die bisherigen Dienst-, Paket-, Dateiablage-, HTTPS- und Zeitplanbindungen.
 Bei dieser Einrichtung wurden keine Betriebssystemupdates und kein Reboot ausgeführt.
 
 Die konkrete Bereitstellung ist unabhängig mit PASS geprüft. Der Wartungstimer
-ist seit 11:24:12 Uhr enabled/active/waiting; nächster Termin ist **22.11.2026,
-03:00 Uhr Europe/Berlin (02:00 UTC)**. Der bisherige tägliche Upgrade-Timer ist
+ist seit 11:24:12 Uhr enabled/active/waiting; der bei Einrichtung erste Termin
+war **22.11.2026, 03:00 Uhr Europe/Berlin (02:00 UTC)**. Der bisherige tägliche Upgrade-Timer ist
 deaktiviert und inaktiv. Der neue Zeitplan holt verpasste Läufe nicht nach.
 
 Der Wartungsumfang umfasst freigegebene Betriebssystempakete aus den bestätigten
@@ -83,12 +84,16 @@ Ein vollständiger VM-/Offsite-Restore ist
 weiterhin **nicht nachgewiesen**. Eine vorhandene Sicherung oder ein bestandener
 Installationscheck ersetzt diesen Wiederherstellungsnachweis nicht.
 
-Anwendung und Datenbankschema wurden am 26.11. lesend auf dem gelieferten Stand
-5ad0a2c/008 bestätigt. Der nächste reguläre Termin ist am 29.11. um 03:00 Uhr
-Europe/Berlin; die VM muss dafür laufen. Die ursprünglichen AP09-/AP11-Ausgaben
-bleiben in Git erhalten. Dieser Nachtrag ergänzt die aktuellen Unterlagen um
-den Wartungsablauf. Der **erste vollständige reguläre Sonntagslauf**
-und ein dabei gegebenenfalls erforderlicher **Neustart mit Wiederanlaufprüfung**
-sind noch nicht nachgewiesen.
+Die Programmquelle 3aab05c verwendet Datenbankschema 008. Die Nachprüfung vom
+05.12. bestätigt den regulären Wartungslauf vom 29.11. mit APT-Abschluss,
+erforderlichem Neustart und Wiederanlauf. Beim zusätzlichen Start am 05.12.
+fehlten zunächst die SMB-Einbindungen wegen nicht auflösbarer Servernamen.
+Der bestehende Wiederanlauf ist mit CIFS, acht Timern, Graph-Zulassung und
+frischen Statusbelegen am aktuellen Boot bestätigt. Alte Statusbelege ersetzen
+diese Prüfung nicht. Der nächste reguläre Termin ist am **06.12.,
+03:00 Uhr Europe/Berlin** mit bestehender Nachkontrolle um 03:30 Uhr.
+VM, Netz und Zugang müssen dafür verfügbar sein. Der vollständige VM-/Offsite-
+Restore ist Schelle für die bestätigte Vor-Ort-Übergabe am 08.12. zugeordnet,
+aber noch nicht durchgeführt. Historische AP09-/AP11-Ausgaben bleiben in Git erhalten.
 
 Technischer Ablauf: [AP10-Wartungsvertrag](AP10-WARTUNG.md).

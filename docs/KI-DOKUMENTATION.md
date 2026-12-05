@@ -1,6 +1,6 @@
 # KI-Dokumentation
 
-Stand: 26. November 2026. RC04/RC05-Vorbereitung; noch keine Releasefreigabe.
+Stand: 5. Dezember 2026. RC05-Übergabeentwurf; noch keine Releasefreigabe.
 Historische Detailverläufe bleiben in den Paketverträgen und der Git-Historie.
 Keine privaten Chatprotokolle und kein pauschaler Gesamtabschlussbericht.
 
@@ -18,13 +18,25 @@ Keine privaten Chatprotokolle und kein pauschaler Gesamtabschlussbericht.
 
 ## Aktueller fester Stand
 
-Produktlaufzeit: `5ad0a2c01490eaaafc65e4229298d8e074710bef`, Schema `008`.
-Am 26.11. lesend bestätigt: HTTPS, API/DB, zwei CIFS-Mounts, acht Timer und
-freigegebener Graphzugang mit erfolgreicher täglicher Prüfung. Reine
+Produktlaufzeit: `3aab05cc38c6b90b63d5b6faa162e11e91a11fb7`, Schema `008`.
+Am 27.11. getrennt bestätigt: HTTPS, API/DB, zwei CIFS-Mounts, acht Timer und
+freigegebener Graphzugang. Die Nachprüfung vom 05.12. bestätigt die Wartung
+vom 29.11. mit APT, Neustart und Wiederanlauf. Der DNS-bedingte Mountfehler beim
+zusätzlichen Start am 05.12. wurde über den vorhandenen Wiederanlauf behoben:
+CIFS, acht Timer, Graph allowed und frische Statusbelege am aktuellen Boot sind
+bestätigt. Frühere grüne Statusdateien ersetzen diese Prüfung nicht. Reine
 Dokumentcommits ändern diese Laufzeit nicht. Bestehende Instanz, Konfiguration
 und Datenbank wurden erhalten. RC03 bestätigt 13 abgeschlossene Erstchargenmails
 und 14 hashgeprüfte Originaldateien. XRechnung-Extension-Profil, PDF-Titelkontext
 und verständliche Hinweise wurden im aktuellen Stand gezielt ergänzt.
+
+Die Quelle ergänzt alle sieben automatischen Mailarten um den HTML-Rahmen
+`ap07-3`; Versand, Slots und Reservierungsverträge sind erhalten. Der enge
+Hybridfix akzeptiert nur die geprüften Warnungen `pdf_stream_missing_checksum`
+und `hybrid_xrechnung_metadata_version` bei weiterhin bestandenen Schutzprüfungen.
+Originalbytes bleiben unverändert. Keine pauschale Parserreparatur, keine
+Freigabe aktiver PDF-Aktionen und kein Rückfall widersprüchlicher Hybride auf PDF.
+Historischer Erstbefund und aktuelle Warnungen bleiben unterscheidbar.
 
 Der echte zweite Wechsel ist unabhängig nativ bestätigt: `committed/new`, SQL
 `overlap`, drei tatsächliche Verbraucher und eigener Abschlussproof. Eine unklare
@@ -144,7 +156,7 @@ ersetzt keinen Produktionsproof. Freigabe erst nach drei Verbrauchern und Abschl
 
 ## Betriebs- und Nachweisinvarianten
 
-Sieben Timer in Europe/Berlin. Gemeinsame Processinghostsperre, Pause/Drain,
+Acht Timer in Europe/Berlin einschließlich Wartung. Gemeinsame Processinghostsperre, Pause/Drain,
 Budgets und frische CIFSbindung auch bei manuellen Läufen. Ein Timerstopp beweist
 keinen stillen Service. Flüchtige Sperren nicht bei laufender Arbeit entfernen.
 Start macht keinen Build/Pull/Migration. Status älter als180s oder mehr als30s
@@ -193,16 +205,26 @@ Verbraucher getrennt bestätigt. PDF/XML-Mischfall ebenfalls technisch abgeschlo
 Neue Tagesberichte vom 25./26.11. sind empfangen, das Outlook-Layout vom 26.11.
 ist visuell geprüft. Fachlicher Kennzahlen-/Wochenberichtabgleich sowie aktuelle
 Kundenabläufe mit beiden AD-Rollen bleiben abzunehmen.
-RC04: tatsächliche Sonntagswartung, Sicherungsdatum und Wiederanlauf belegen;
+RC04: Wartung vom 29.11. mit APT/Neustart/Wiederanlauf am 05.12. nachgeprüft;
+DNS-bedingter Bootblocker vom 05.12. im bestehenden Startweg behoben.
+Sicherungsdatum und nächsten Wartungslauf weiterhin belegen. Eine begrenzte
+DNS-/Mount-Wiederholungsstrategie ist nur ein Optimierungsvorschlag, kein neuer Auftrag.
 Schelle übernimmt den isolierten VM-/Offsite-Restore-Nachweis zum Vor-Ort-Termin
-am 07.12. Die erste spätere reguläre Graph-Erneuerung mit Fälligkeit an den Betrieb
-übergeben. RC05: Dokumente und endgültigen Lieferstand abgleichen, Freigabe,
+am bestätigten 08.12.2026; Uhrzeit noch offen. Die erste spätere reguläre
+Graph-Erneuerung ist mit Fälligkeit und Verantwortung an den Betrieb übergeben.
+RC05: Dokumente und endgültigen Lieferstand abgleichen, Freigabe,
 Versions-/Tag-/Releaseerstellung und Kundenübergabe abschließen. Ziel ist 1.0.0,
 bis zur tatsächlichen Freigabe keine Veröffentlichung behaupten.
 
 Führend für diese Fortschreibung ist die [Releasevorbereitung](RELEASE-VORBEREITUNG.md).
 Historische Prüfgrenzen bleiben erhalten, erledigte Altkeybereinigung ist oben
 fortgeschrieben. Kein neuer Kundenlogin aus einer technischen Momentaufnahme.
+
+Die PDF-Vorschau liest weiterhin über Graph mit Quellen-/Manifest-/Hashprüfung.
+Ein schnellerer SMB-Lesepfad mit ausdrücklichem Mailfallback ist nur vorgemerkt
+und nicht zur Umsetzung freigegeben. Einzelne Benutzerzuordnungen sind kein
+automatisches Training von invoice2data. Die Schutzgrenzen für Seiten, OCR und
+PDF-/XML-Struktur bleiben verbindlich, bis ein konkreter Änderungsauftrag vorliegt.
 
 ORGA koordiniert und prüft Dokumente, DEV liefert, REVIEW prüft ausschließlich
 Code. Für neue Entwicklungsaufträge GPT-6.1 Sol, für Code-REVIEW GPT-6 Astra;
