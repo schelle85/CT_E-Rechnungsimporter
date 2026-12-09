@@ -109,13 +109,17 @@ class ManualDuplicateTests(unittest.TestCase):
         with self.engine.begin() as c:
             c.exec_driver_sql("ALTER TABLE processing_corrections DROP CONSTRAINT processing_correction_decision, ADD CONSTRAINT processing_correction_decision CHECK (decision IN ('PDF','Zahlungsavis','Mahnung','ignored'))")
         before=self.state()
-        with self.assertRaises(sa.exc.IntegrityError):
+        with self.assertRaises(sa.exc.DBAPIError) as rejected:
             with self.engine.begin() as c:c.execute(corrections.update().values(decision="duplicate"))
+        self.assertEqual(rejected.exception.orig.args[0],4025)
+        self.assertIn("processing_correction_decision",str(rejected.exception.orig))
         with self.engine.begin() as c:
             with Operations.context(MigrationContext.configure(c)):migration("009_manual_duplicate.py").upgrade()
         self.assertEqual(self.state(),before)
-        with self.assertRaises(sa.exc.IntegrityError):
+        with self.assertRaises(sa.exc.DBAPIError) as rejected:
             with self.engine.begin() as c:c.execute(corrections.update().values(decision="invalid"))
+        self.assertEqual(rejected.exception.orig.args[0],4025)
+        self.assertIn("processing_correction_decision",str(rejected.exception.orig))
         self.assertEqual(self.state(),before)
 
     def test_mail_priority_keeps_failed_unknown_and_duplicate_distinct(self):
