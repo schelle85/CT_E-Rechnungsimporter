@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Badge, Button, Group, Modal, Paper, Select, Stack, Text, Title } from "@mantine/core";
 import { api, ApiError } from "./api";
 import { type PendingIntent, readPending, queuePending, beginPendingSend, closeRejectedPending, rejectPending, resolvePending, intentPath, receiptMatches } from "./pending-intents";
@@ -14,6 +14,8 @@ export default function ProcessDialog({ detail, initialAttachment, settings, can
   const [decision, setDecision] = useState<string | null>(null);
   const [busy, setBusy] = useState(false), [notice, setNotice] = useState("");
   const [pending, setPending] = useState<PendingIntent | null>(null);
+  const noticeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (notice) noticeRef.current?.scrollIntoView({ block: "center" }); }, [notice]);
   const [loadedKey, setLoadedKey] = useState("");
   const currentKey = identity + ":" + (detail?.id || "");
   useEffect(() => {
@@ -78,7 +80,7 @@ export default function ProcessDialog({ detail, initialAttachment, settings, can
     {detail && <Stack gap="md">
       <Group justify="space-between"><div><Title order={2} size="h3">{row?.name || "Vorgang"}</Title><Text size="sm" c="dimmed">Eingang {dateTime(detail.received_at)} · {detail.attachment_count} Anhänge</Text></div>
         <Group><StatusBadge value={detail.state} />{detail.archived && <Badge color="gray">Archiv · nur lesen</Badge>}</Group></Group>
-      {notice && <Alert role="status" color="blue">{notice}</Alert>}
+      {notice && <Alert ref={noticeRef} role="status" color="blue">{notice}</Alert>}
       {completionHint && <Alert color="yellow" title="Mailabschluss getrennt klären">{completionHint}</Alert>}
       <div className="original-layout">
         <div className="original-pane">
