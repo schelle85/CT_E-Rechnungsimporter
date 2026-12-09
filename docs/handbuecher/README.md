@@ -1,14 +1,16 @@
 # PDF-Unterlagen
 
-Stand: 5. Dezember 2026, RC05-Übergabeentwurf. Die Quellen und PDFs werden gezielt
-auf den gelieferten Stand 3aab05c/008 fortgeschrieben. Frühere AP09-/AP11-Pakete
-sind in Git erhalten. ORGA prüft die aktuellen Dokumente und gerenderten Seiten;
-REVIEW prüft ausschließlich Code. Die Kunden- und Releaseabnahme bleibt offen.
+Stand: 9. Dezember 2026, Bediennachtrag. Handbuch und Technik beschreiben den
+Anwendungscode19b207d mit Schema009. Tatsächlicher Laufzeitpin und Bereitstellung
+werden getrennt bestätigt; ältere AP09-/AP11-Pakete bleiben in Git erhalten.
+ORGA prüft Quellen und alle gerenderten Seiten; REVIEW prüft ausschließlich Code.
+Die endgültige Kunden- und Releaseabnahme wird separat geführt.
 
 - Führende Quelle: [Technische Dokumentation](../TECHNISCHE-DOKUMENTATION.md).
 - Ausgabe: [Technische Dokumentation als PDF](Technische-Dokumentation.pdf).
 - Führendes [Nutzerhandbuch](../HANDBUCH-ZUM-PRODUKT.md) und [PDF](Handbuch-zum-Produkt.pdf):
-  24 Kapitel, zwölf synthetische Bildschirmbilder und 26 Seiten.
+  24 Kapitel mit zwölf synthetischen Bildschirmbildern. Die aktuelle Seitenzahl
+  steht im jeweiligen PDF und im festen Dokumentprüfbericht.
 - Ein vertrauliches Betriebsblatt wird separat übergeben und gehört nicht ins Repository.
 - Gesonderter [Wartungsnachtrag als Markdown](../WARTUNGSNACHTRAG.md) und
   [PDF](Wartungsnachtrag.pdf), Stand 05.12.2026: qualifiziert
@@ -28,7 +30,7 @@ separaten festen Prüfbericht; diese Werkzeugversionen sind keine Produktabhäng
 Vom Repositoryverzeichnis aus:
 
 ```text
-python -I -B tools/build_technical_pdf.py --document-label "RC05 | Dokumentstand 05.12.2026"
+python -I -B tools/build_technical_pdf.py --document-label "Bediennachtrag | Dokumentstand 09.12.2026"
 ```
 
 Für das separat verwaltete Betriebsblatt sind Pfade ausdrücklich wählbar:
@@ -56,7 +58,7 @@ Paketverträge werden nicht mit eingebettet.
 ## Nutzerhandbuch bauen
 
 ```text
-python -I -B tools/build_technical_pdf.py --handbook --input docs/HANDBUCH-ZUM-PRODUKT.md --output docs/handbuecher/Handbuch-zum-Produkt.pdf --document-label "RC05 | Dokumentstand 05.12.2026"
+python -I -B tools/build_technical_pdf.py --handbook --input docs/HANDBUCH-ZUM-PRODUKT.md --output docs/handbuecher/Handbuch-zum-Produkt.pdf --document-label "Bediennachtrag | Dokumentstand 09.12.2026"
 ```
 
 Der kleine Handbuchmodus ergänzt eingebettete PNGabbildungen mit Bildunterschriften,
@@ -64,7 +66,8 @@ kurze Kapitel auf eigener Seite und AP11-Metadaten. Das explizite Markdown-Inhal
 zwischen den zwei TOC-Kommentarmarken bleibt in der Quelle anklickbar; die PDF erzeugt
 ihr eigenes anklickbares Verzeichnis mit Seitenzahlen und Lesezeichen. Die unveränderte
 AP09-Quelle erzeugt im bisherigen Standardmodus weiterhin bytegleich dieselbe Technik-PDF.
-[Bildherkunft und Grenzen](../bilder/ap11/README.md).
+[Historische Bildherkunft](../bilder/ap11/README.md) und
+[ergänzte PDF-Tab-Abbildung](../bilder/nachtrag/README.md).
 
 ## Freigabeprüfung
 

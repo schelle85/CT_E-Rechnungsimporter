@@ -9,21 +9,26 @@ internen Webportal für Protokolle, Fehler und Dubletten.
 
 ## Releasevorbereitung
 
-RC05 wird am 05.12.2026 für die Übergabe fortgeschrieben. Der Wartungslauf vom
-29.11. ist mit Paketabschluss, Neustart und Wiederanlauf nachgeprüft. Ein neuer
-DNS-bedingter Mountfehler beim Start am 05.12. wurde im vorhandenen Wiederanlauf
-behoben; CIFS, acht Timer, Graph-Zulassung und frische Statusbelege sind bestätigt.
-Handbuch, technische Unterlage und
-Wartungsnachtrag sind auf Programmquelle 3aab05c/008 aktualisiert und als
-44 PDF-Seiten (26 Nutzerhandbuch, 15 Technik, 3 Wartung) geprüft.
-Der [Releaseentwurf](docs/RELEASE-VORBEREITUNG.md) nennt den Umfang,
-offene Nachweise und die Unterlagen für die bestätigte Übergabe am Dienstag, 08.12.2026.
+Der Bediennachtrag vom 09.12.2026 umfasst begrenzte SMB-Startwiederholungen,
+PDF-Anzeige in einem neuen Tab mit weniger wiederholten Graph-Metadatenabrufen,
+Hilfe und Produktinfo, kopierbare Betreuungshinweise und die überarbeitete
+Zuordnung unbekannter Anhänge einschließlich manueller Dubletten.
+Die bestehenden strengen Erkennungsregeln bleiben unverändert. Eine allgemeine
+Erkennungsverbesserung oder ein SMB-Lesepfad für die Vorschau gehört nicht dazu.
+
+Die Codeprüfung bezieht sich auf Anwendungscode `19b207d`; `7853de4` korrigiert
+anschließend ausschließlich eine MariaDB-Testfixture. Der dokumentierte neue
+Funktionsstand benötigt Schema009. Laufende Version, Integrationstests,
+Bereitstellung und Kundenabnahme werden getrennt bestätigt; das Portal zeigt
+unter **Hilfe & Produktinfo** den tatsächlichen Laufzeitpin.
 Ein endgültiger Tag oder GitHub-Release ist noch nicht veröffentlicht.
 
-Der [Verbesserungsnachtrag zur Kundenbesprechung](docs/NACHTRAG-VERBESSERUNGEN.md)
-und seine [PDF-Fassung](docs/handbuecher/Nachtrag-Verbesserungen.pdf)
-bündelt auch ältere offene Wünsche und unterscheidet sie vom vorhandenen Umfang.
-Er ist ein Besprechungsentwurf ohne Umsetzungsfreigabe.
+[Handbuch](docs/HANDBUCH-ZUM-PRODUKT.md) und
+[Technikunterlage](docs/TECHNISCHE-DOKUMENTATION.md) beschreiben den Bediennachtrag.
+Der [Releaseentwurf](docs/RELEASE-VORBEREITUNG.md) führt die verbleibenden Schritte.
+Der ältere [Verbesserungsnachtrag zur Kundenbesprechung](docs/NACHTRAG-VERBESSERUNGEN.md)
+mit [PDF](docs/handbuecher/Nachtrag-Verbesserungen.pdf) ist ein datierter
+Besprechungsentwurf; er erteilt keine pauschale Freigabe für alle Vorschläge.
 
 ## Projektstatus
 

@@ -2,10 +2,12 @@
 
 CT E-Rechnungsimporter - für Anwender und kundenseitige Administratoren
 
-Dokumentstand: 5. Dezember 2026, RC05-Übergabeentwurf. Programmstand:
-`3aab05cc38c6b90b63d5b6faa162e11e91a11fb7`, Datenbankschema 008.
+Dokumentstand: 9. Dezember 2026, Übergabeentwurf zum Bediennachtrag.
+Dokumentierter Anwendungscode: `19b207d8d60995bc27d92b6a0330b88ee5cf9e8b`,
+Datenbankschema 009. Den tatsächlich laufenden Build zeigt **Hilfe & Produktinfo**.
+Bereitstellung und endgültige Abnahme werden separat bestätigt.
 
-Dieses Handbuch beschreibt die gelieferte Oberfläche für die Rollen Lesen und
+Dieses Handbuch beschreibt den genannten Funktionsstand für die Rollen Lesen und
 Verwaltung. Die Abbildungen zeigen diese Oberfläche mit ausschließlich synthetischen
 Beispieldaten. Namen, Zahlen, Termine und der beispielhafte Eingang am 01.12.2026
 sind keine Kundenbelege und keine aktuelle Betriebsanzeige. Die Bildschirmdarstellung
@@ -261,14 +263,18 @@ Zahlungsavise und Mahnungen benötigen keine zusätzliche Freigabe.
 
 Die Meldung **Die Dokumentart ist nicht eindeutig. Bitte den Anhang prüfen.**
 beschreibt eine gewöhnliche Unklarheit. **Struktur- oder Formatkonflikt** ist eine
-andere Situation: Eine manuelle Zuordnung ist gesperrt und darf diesen Konflikt
-nicht übergehen. Ebenso ist ein technischer Abruffehler keine fachliche Kategoriefrage.
+andere Situation: Eine Freigabe als Rechnung bleibt gesperrt. Bei bestimmten
+Hybrid-Profil- oder Versionskonflikten bietet die Verwaltung ausschließlich
+**Ignorieren** oder **Dublette** als bewussten Abschluss ohne Dateiexport an.
+Andere technische oder sicherheitsbezogene Sperren bleiben bestehen. Der genaue
+Grund und die aktuell zulässigen Aktionen erscheinen im Dialog.
 
 Mit Leserechten können Sie das verfügbare Original und die Befunde lesen. Für die
 Zuordnung benötigen Sie eine Person mit Verwaltungsrecht. Ist das Original nicht
 prüfbar oder lässt es sich fachlich nicht eindeutig einordnen, geben Sie den Fall
-an die Betreuung weiter. **Ignorieren** dient nicht dazu, einen unklaren wichtigen
-Anhang aus der Liste verschwinden zu lassen.
+an die Betreuung weiter. Mit **Ignorieren** oder **Dublette** bestätigen Sie,
+dass der Importer diesen Anhang nicht ablegen soll. Eine noch erforderliche
+Rechnungsbearbeitung muss daher anderweitig geklärt sein.
 
 Eine leere Ansicht besagt nur, dass zur Auswahl keine offenen unbekannten Anhänge
 vorliegen. Sie bestätigt weder das Fehlen technischer Fehler noch die Vollständigkeit
@@ -276,36 +282,32 @@ des Postfachimports. Dafür auch Vorgänge und Betriebsstatus prüfen.
 
 ## 8. Original und PDF-Vorschau öffnen
 
-Der Dialog zeigt links das verfügbare Original. PDF-Dateien erscheinen in der
-PDF-Anzeige des Browsers. Rechts wechseln Sie zwischen den Anhängen; prüfen Sie
-vor einer Entscheidung den Namen des tatsächlich ausgewählten Anhangs.
+Wählen Sie rechts den gewünschten Anhang. **In neuem Tab öffnen** zeigt geeignete
+PDF-Originale einschließlich erkannter hybrider E-Rechnungen im PDF-Betrachter
+des Browsers. Prüfen Sie den ausgewählten Namen.
 
-Das Original wird beim Öffnen geprüft aus dem Postfach abgerufen. Bei größeren
-Dateien oder einer langsamen Verbindung kann die Anzeige deshalb etwas dauern.
-Warten Sie den Abruf zunächst ab, bevor Sie mehrere Vorschauen gleichzeitig öffnen.
+Erst Ihr ausdrücklicher Aufruf lädt und prüft das Original aus dem Postfach.
+Wiederholte Metadatenabfragen werden innerhalb dieses Abrufs gebündelt; die
+abschließende Quellenprüfung bleibt frisch. Größere Dateien oder langsame
+Verbindungen benötigen weiterhin Zeit. Warten Sie den Abruf ab.
 
-![Abbildung 5: Oberer Ausschnitt der echten PDF-Anzeige mit einem eigens erzeugten, rein synthetischen Dokument.](bilder/ap11/05-original.png)
+![Abbildung 5: PDF-Betrachter im neuen Tab mit einem eigens erzeugten, rein synthetischen Dokument.](bilder/nachtrag/01-pdf-neuer-tab.png)
 
-**In neuem Tab öffnen** zeigt dasselbe geprüfte Original in einem eigenen Tab.
-**Original herunterladen** lädt genau dieses Original herunter. Andere Formate
-werden als Originaldatei zum Herunterladen angeboten. Es gibt hier keinen Export
-der gesamten Vorgangsliste oder aller Rechnungen. Die PDF-Werkzeugleiste selbst
-stammt vom Browser; ihre Anordnung kann abweichen.
+**Original herunterladen** speichert dieselbe geprüfte Datei. Andere Formate
+werden zum Download angeboten. Die PDF-Werkzeugleiste stammt vom Browser;
+ihre Anordnung kann abweichen. Ein Sammeldownload ist nicht vorhanden.
 
-Nutzen Sie Zoom und Seitenwahl Ihres PDF-Betrachters für die vollständige Prüfung.
-Eine erste Seite oder der Dateiname allein genügt nicht zur fachlichen Zuordnung.
-Das Öffnen und Herunterladen geben keine Verarbeitung frei und verändern die Mail nicht.
+Prüfen Sie alle Seiten mit Zoom und Seitenwahl. Dateiname und erste Seite allein
+genügen nicht. Öffnen und Download verändern weder Verarbeitung noch Mail.
 
-Bei leerer Anzeige versuchen Sie den neuen Tab oder den Originaldownload. Bei
-**Originalanzeige derzeit deaktiviert** entscheidet die Verwaltung über neue
-Vorschauen. **Kein überprüfbares Original verfügbar** kann eine fehlende oder
-veränderte Quelle bedeuten. Die Anwendung ersetzt diese nicht durch eine fremde Datei.
-Bis zur Klärung keine ungesicherte Kategorie wählen.
+Ohne nutzbaren PDF-Betrachter bleibt der Download verfügbar. Bei **Originalanzeige
+derzeit deaktiviert** entscheidet die Verwaltung über neue Vorschauen.
+**Kein überprüfbares Original verfügbar** kann eine fehlende oder veränderte
+Quelle bedeuten. Diese wird nicht ersetzt; bis zur Klärung keine Kategorie freigeben.
 
 Es sind höchstens zwei gleichzeitige Originalantworten bis je 25 MiB vorgesehen.
-Schließen Sie nicht mehr benötigte Vorschauen und versuchen Sie einen belegten
-Abruf später erneut. Eine anhaltende Störung mit Dateiname, Vorgangskennung und
-Meldung an die Betreuung geben; keine privaten Dokumente unkontrolliert weiterleiten.
+Schließen Sie nicht benötigte Vorschauen. Anhaltende Störungen mit Dateiname,
+Vorgangskennung und Meldung an die Betreuung geben; private Dokumente geschützt halten.
 
 ## 9. Eine Zuordnung freigeben
 
@@ -314,11 +316,22 @@ oder archivierter Zustand. Die Freigabe gilt **nur für diesen einzelnen Anhang*
 
 1. Prüfen Sie den ausgewählten Namen, Original und Befund.
 2. Wählen Sie unter **Zuordnung** ausdrücklich PDF-Rechnung, Zahlungsavis,
-   Mahnung / Zahlungserinnerung oder Ignorieren.
+   Mahnung / Zahlungserinnerung, Ignorieren oder Dublette. Bei geschützten
+   Hybridkonflikten werden ausschließlich die erlaubten Abschlüsse ohne Export
+   angeboten; eine Rechnungsfreigabe bleibt gesperrt.
 3. Wählen Sie **Zuordnung freigeben** genau einmal und warten Sie die Antwort ab.
 4. Lesen Sie den Freigabestand und später den tatsächlichen Verarbeitungsstatus.
 
-![Abbildung 6: Einzelzuordnung im unveränderten Dialog; synthetischer Anhang, noch keine Auswahl und keine Freigabe ausgelöst.](bilder/ap11/06-zuordnung.png)
+![Abbildung 6: Grundaufbau der Einzelzuordnung; synthetischer Anhang, noch keine Auswahl und keine Freigabe ausgelöst.](bilder/ap11/06-zuordnung.png)
+
+Nach bestätigter Speicherung aktualisieren sich die offene Liste und ihre Zähler.
+Der zugeordnete Anhang braucht keine weitere fachliche Entscheidung; andere
+offene Anhänge derselben Mail bleiben sichtbar. Die Rückmeldung zeigt zunächst
+die gespeicherte Anforderung, nicht schon eine abgeschlossene Datei- oder Mailwirkung.
+Bei abgewiesener Anforderung bleibt der Fall offen und der Dialog zeigt den Grund.
+Kann nur das anschließende Neuladen der Details nicht abgeschlossen werden,
+bleibt die bereits bestätigte Entscheidung gespeichert; aktualisieren Sie die
+Ansicht, statt dieselbe Entscheidung erneut zu senden.
 
 Die gespeicherte Zuordnung ist noch kein Ablageerfolg. Der Korrekturlauf hat alle
 15 Minuten eine Gelegenheit. Bei Sperren, größeren Vorgängen oder Störungen kann
@@ -350,6 +363,12 @@ sind schreibgeschützt. Deaktivierte neue Wiederholungen oder fehlende Rechte
 nicht umgehen. Bereits freigegebene Aufträge bleiben bei einer späteren
 Einstellungsänderung erhalten.
 
+Ist eine schon begonnene Datei- oder Mailwirkung noch nicht abschließend belegt,
+kann **Bisherigen Abschluss fortsetzen** angeboten werden. Damit wird derselbe
+offene Abschluss abgeglichen; es ist keine neue fachliche Zuordnung. Laufende
+Verarbeitung und echte Sperren bleiben geschützt. Lesen Sie den angezeigten
+Grund, statt eine Sperre durch neue Anfragen zu umgehen.
+
 **Wenn eine Antwort verloren geht:** Der Dialog zeigt gegebenenfalls **Ausstehende
 Bestätigung**. Ziel, Auswahl und ursprüngliche Anforderung bleiben erhalten.
 Nutzen Sie **Ursprüngliche Anforderung abgleichen** für genau diese Absicht.
@@ -368,7 +387,7 @@ abgleichen. Fügen Sie keine Kopie derselben Mail als Umgehung hinzu.
 
 ## 11. Dubletten richtig einordnen
 
-Als Dublette gilt nach der vereinbarten Regel: **gleicher Originaldateiname und
+Die automatische Dublettenprüfung verwendet die vereinbarte Regel: **gleicher Originaldateiname und
 gleiche Dateigröße in Bytes innerhalb der aktuellen Kalenderwoche**. Es wird
 nicht gegen die gesamte Historie verglichen. Inhaltliche Gleichheit allein oder
 ein ähnlicher Dateiname ist keine zusätzliche, zugesagte Dublettenregel.
@@ -389,6 +408,13 @@ mit einem vollständigen Abbruch aller Anhänge gleichzusetzen.
 `Beispiel.pdf` mit derselben Bytegröße. Für den zweiten passenden Fall entsteht
 ein Dublettenbeleg. Derselbe Name mit abweichender Größe ist ein anderer
 Namenskonflikt; die Ablage verwendet einen Zusatz und überschreibt nichts.
+
+Zusätzlich kann ein Verwaltungskonto einen zulässigen unbekannten Anhang
+ausdrücklich als **Dublette** zuordnen. Diese manuelle Entscheidung wird mit
+Benutzer und Zeitpunkt dokumentiert. Sie ist von der automatischen Namens- und
+Größenprüfung getrennt. Es entsteht kein weiterer Dateiexport und kein erfundener
+Ablagebeleg. Der ursprüngliche Befund bleibt erhalten; der Vorgang zeigt die
+Entscheidung und nach dem Korrekturlauf den tatsächlichen Abschluss.
 
 Ein nachgelagertes System kann eine bereits abgelegte Datei entnehmen. Der
 gespeicherte Beleg bleibt dennoch bestehen. Das Portal ist kein Dateimanager und
@@ -489,7 +515,7 @@ zwei relevanten Anhängen kann einen Vorgang und zwei Anhänge ergeben.
 | Anhänge | Anhänge dieser ausgewählten Vorgänge. |
 | Offene unbekannte Anhänge | Anhänge mit noch offener Zuordnung; keine Anzahl ganzer Mails. |
 | Bestätigte Ablage / Dubletten | Anhänge mit bestätigtem Ablage- oder Dublettenbeleg. Enthält auch übersprungene Dubletten, keine Zahl ausschließlich neu geschriebener Dateien. |
-| Dubletten | Anhänge mit dem protokollierten Dublettenstatus. Teil der passenden Ablage-/Dublettenbelege. |
+| Dubletten | Anhänge mit protokolliertem Dublettenstatus, einschließlich manuell abgeschlossener Dubletten ohne Dateiexport. Die manuelle Entscheidung erzeugt keinen Ablagebeleg. |
 | Technische Anhangsfehler | Anhänge mit technischem Verarbeitungs- oder Ablagefehler. |
 | Vorgänge mit Klärungsbedarf | Vorgänge, deren Zustand Klärung erforderlich ist. Keine automatische Gleichsetzung mit allen einzelnen Anhangsfehlern. |
 | E-Rechnungen, PDF-Rechnungen, Zahlungsavise, Mahnungen | Anhänge mit der jeweiligen gespeicherten Kategorie. Kategorie allein ist kein zusätzlicher Ablageerfolgsnachweis. |
@@ -762,7 +788,7 @@ ist der Warnempfang nicht garantiert. Portal und unabhängige Betreuungskontroll
 | Freigabe | Gespeicherte ausdrückliche Entscheidung; noch kein bestätigter Ausführungserfolg. |
 | Technische Wiederholung | Zulässiger Auftrag, einen technischen Problemfall gezielt erneut zu bearbeiten. |
 | Ablagebeleg | Gespeicherte Bestätigung einer Ablage oder Dublette, nicht bloß ein Dateiname. |
-| Dublette | Regelgebundener Fall gleicher Originalname/Bytegröße innerhalb aktueller KW. |
+| Dublette | Automatisch: gleicher Originalname und Bytegröße innerhalb aktueller KW. Manuell: ausdrückliche Zuordnung ohne erneuten Dateiexport; als Benutzerentscheidung protokolliert. |
 | Erstbefund | Ursprüngliche Entscheidung, die trotz späterer Klärung nachvollziehbar bleibt. |
 | Protokollanlage | Erstmalige Erfassung im Journal; bestimmt die Berichtsauswahl. |
 | Erstellstand | Zeitpunkt, zu dem eine Auswertung mit den aktuellen Zuständen erstellt wurde. |
@@ -780,6 +806,17 @@ verständlichen Meldungstext, ausgewählten Anhang und bestätigten Ergebnisstan
 Eine technische Kennung allein ist keine Handlungsempfehlung.
 
 ## 24. Betreuung, Grenzen und weitere Unterlagen
+
+Über **Hilfe & Produktinfo** oben im Portal öffnen Sie den bestätigten laufenden
+Quellstand und das mitgelieferte **Benutzerhandbuch in neuem Tab**. Wird der
+Quellstand als nicht bestätigt angezeigt, melden Sie dies der Betreuung.
+Ein Dokumentdatum oder ein GitHub-Dokumentstand ersetzt diese Laufzeitanzeige nicht.
+
+Mit **Hinweis kopieren** übernehmen Sie den angezeigten Befund und die dazu
+passende Handlungsempfehlung in die Zwischenablage. Eine Rückmeldung bestätigt
+den Erfolg oder erklärt, dass der Browser den Zugriff verweigert. Kopieren
+verschickt keine Mail und ändert keinen Vorgang. Geben Sie nur die für die
+Klärung erforderlichen Angaben über den vereinbarten Supportweg weiter.
 
 Bei fachlicher Unsicherheit zunächst die zuständige Verwaltung ansprechen. Bei
 technischen Fehlern, unklarer Wirkung, Warnungen oder Zugriffsproblemen den
@@ -807,16 +844,11 @@ ist eingerichtet. Der [Wartungsnachtrag](WARTUNGSNACHTRAG.md) erklärt Termin,
 Portalunterbrechung und Nachkontrolle. Diese Abläufe benötigen keine zusätzlichen
 Nutzerknöpfe.
 
-Historische Prüfungen und aktueller Betrieb sind getrennt dokumentiert. Es gibt
-eine historische echte AD-Kundenabnahme sowie isolierte Oberflächenprüfungen;
-die synthetischen Handbuchbilder behaupten keine neue echte Kundenanmeldung.
-Die verwaltete Altkeybereinigung wurde am 24.11. bestätigt. Der künftige reguläre
-Erneuerungsauslöser, vollständige VM-/Offsite-Restore und fachliche
-Erkennungsrestfälle bleiben im
-jeweils dokumentierten Umfang offen. Das Handbuch erklärt die Bedienung und
-erteilt keine neue Betriebs- oder Gesamtfreigabe.
-Die Wartung vom 29.11. ist mit Paketabschluss, Neustart und Wiederanlauf belegt;
-der nächste reguläre Lauf am 06.12. benötigt seine eigene Nachkontrolle.
+Historische Prüfungen und aktueller Betrieb sind getrennt dokumentiert. Die
+synthetischen Handbuchbilder behaupten keine echte Kundenanmeldung oder aktuelle
+Betriebsprüfung. Tatsächliche Wartungs-, Sicherungs-, Wiederherstellungs- und
+Abnahmeergebnisse werden separat mit den Verantwortlichen festgehalten. Das
+Handbuch erklärt die Bedienung und erteilt keine neue Betriebs- oder Gesamtfreigabe.
 
 Technische Administration, Sicherung, Wiederherstellung und Operatorbefehle stehen
 in der [technischen Dokumentation](TECHNISCHE-DOKUMENTATION.md) beziehungsweise

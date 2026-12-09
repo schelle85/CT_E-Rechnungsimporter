@@ -1,6 +1,6 @@
 # KI-Dokumentation
 
-Stand: 5. Dezember 2026. RC05-Übergabeentwurf; noch keine Releasefreigabe.
+Stand: 9. Dezember 2026. Bediennachtrag; noch keine endgültige Releasefreigabe.
 Historische Detailverläufe bleiben in den Paketverträgen und der Git-Historie.
 Keine privaten Chatprotokolle und kein pauschaler Gesamtabschlussbericht.
 
@@ -16,7 +16,32 @@ Keine privaten Chatprotokolle und kein pauschaler Gesamtabschlussbericht.
 5. Quellprüfung, tatsächlich ausgeführte Prüfung, Bereitstellung und Kundenabnahme
    getrennt dokumentieren. Unbekannte Wirkung zuerst lesen und abgleichen.
 
-## Aktueller fester Stand
+## Bediennachtrag vom 09.12.2026
+
+Freigegeben sind N02, N03 Variante A, N05, N06 und N07. Allgemeine
+Erkennungsverbesserungen (N01/N04) und SMB-Vorschau (N03 Variante B) bleiben
+außerhalb des Auftrags. Die strenge Erkennung wird unverändert weiterverwendet.
+
+Anwendungscode `19b207d` ist unabhängig geprüft. `7853de4` ändert nur eine
+MariaDB-Testfixture, keine Laufzeitdatei. Native Integration, endgültige
+Build-/Imagebindung, Bereitstellung und Kundenabnahme sind eigene Nachweise.
+Schema009 erweitert den CHECK für explizite manuelle Dubletten; keine Altdaten
+werden umgeschrieben. Ein altes008-Image versteht neue Entscheidungen nicht
+vollständig. Kein Rückspielen eines Dumps über neue Audit- oder Außenwirkungen.
+
+Zuordnungen werden erst nach bestätigtem POST aus dem Offenfilter entfernt;
+andere offene Anhänge bleiben sichtbar. Manuelle Dubletten und die unterstützten
+expliziten Ignorieren-/Dubletten-Abschlüsse geschützter Hybridkonflikte exportieren
+keine Datei und fingieren keinen Ablagebeleg. Rollen-, Revisions-, Archiv-,
+Besitzer- und Wirkungsprüfungen bleiben wirksam. Die PDF-Vorschau wird bewusst
+per Link geöffnet, nicht beim Dialogstart geladen. Metadaten werden nur innerhalb
+einer Anfrage gebündelt; vor der Nachprüfung nach dem Download wird der Cache
+verworfen. Hilfe zeigt den bestätigten Laufzeitpin, keinen Dokument-HEAD.
+
+Die Handbuch- und Technikquellen beschreiben diesen Funktionsstand. Aktuelle
+Betriebs-, Restore- und Abnahmeangaben bleiben im vertraulichen Projektprotokoll.
+
+## Bisheriger fester Betriebsstand vor dem Nachtrag
 
 Produktlaufzeit: `3aab05cc38c6b90b63d5b6faa162e11e91a11fb7`, Schema `008`.
 Am 27.11. getrennt bestätigt: HTTPS, API/DB, zwei CIFS-Mounts, acht Timer und

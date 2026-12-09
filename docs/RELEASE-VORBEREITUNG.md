@@ -1,7 +1,7 @@
 # Vorbereitung der ersten Produktversion
 
-Dokumentstand: 5. Dezember 2026, RC05-Übergabeentwurf.
-Ziel: Version 1.0.0, bestätigte Übergabe am Dienstag, 08.12.2026; Uhrzeit noch offen.
+Dokumentstand: 9. Dezember 2026, RC05-Übergabeentwurf mit Bediennachtrag.
+Ziel: Version 1.0.0; Abnahme und Übergabedatum werden separat bestätigt.
 Dies ist der Entwurf der Übergabeunterlage, keine bereits erteilte Releasefreigabe.
 
 ## Gelieferter Umfang
@@ -18,7 +18,18 @@ Dies ist der Entwurf der Übergabeunterlage, keine bereits erteilte Releasefreig
 - Regelmäßiger Betrieb, TLS-Übernahme und sonntägliche Linuxwartung mit
   bedarfsabhängigem Neustart und getrennter Nachkontrolle.
 
-## Aktueller belegter Lieferstand
+## Bediennachtrag
+
+N02, N03 Variante A, N05, N06 und N07 sind zur Umsetzung freigegeben:
+begrenzte SMB-Startwiederholung, ausdrückliche PDF-Anzeige in neuem Tab mit
+gebündelten Graph-Metadatenabrufen, Hilfe/Produktinfo, kopierbare Hinweise und
+verbesserte Zuordnung samt manueller Dublette. Strenge Erkennung bleibt erhalten;
+N01/N04 und SMB-Vorschau sind nicht Teil dieses Auftrags. Anwendungscode19b207d
+ist unabhängig geprüft;7853de4 ergänzt nur eine MariaDB-Testfixture. Native Tests,
+kanonische Images, Schema008→009, geprüfter Rückweg und kontrollierte
+Bereitstellung werden separat belegt. Handbuch und Technik sind fortgeschrieben.
+
+## Bisheriger belegter Lieferstand vor dem Nachtrag
 
 Bereitgestellte Programmquelle vom 27.11.:
 3aab05cc38c6b90b63d5b6faa162e11e91a11fb7, Datenbankschema 008.
@@ -49,11 +60,9 @@ Freigabe ist der dann aktuelle Betrieb erneut zu bestätigen.
 
 1. Tatsächliche Kundenabläufe mit beiden AD-Rollen sowie Berichtszahlen und den
    ersten neu erzeugten Wochenbericht in Outlook fachlich abnehmen.
-2. Die regulären Wartungsergebnisse auswerten; zukünftige Graph-Erneuerung und
-   den isolierten VM-/Offsite-Restore mit Zuständigkeit und Termin übergeben.
-   Der nächste reguläre Wartungstermin ist am 06.12.; Schelle prüft den
-   zugeordneten VM-/Offsite-Restore am 08.12. vor Ort. Sicherungsdatum und
-   Offsite-Erfolg bleiben als konkrete Betreibernachweise nachzutragen.
+2. Aktuellen Betrieb einschließlich Wartung, Sicherung und vereinbartem
+   Restoreumfang anhand des vertraulichen Betreiberprotokolls bestätigen;
+   zukünftige reguläre Graph-Erneuerung als Betriebsaufgabe übergeben.
 3. Finalen Programm- und Dokumentstand sowie Image-Zuordnung festhalten;
    Releaseversion, Tag und Veröffentlichung erst nach Betreiberfreigabe erstellen.
 

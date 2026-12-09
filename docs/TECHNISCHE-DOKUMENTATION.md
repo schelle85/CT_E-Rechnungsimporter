@@ -2,14 +2,16 @@
 
 CT E-Rechnungsimporter
 
-Dokumentversion: RC05-Übergabeentwurf, 5. Dezember 2026. Technische Betriebs- und Übergabeunterlage.
-Programmstand: `3aab05cc38c6b90b63d5b6faa162e11e91a11fb7`, Datenbankschema `008`.
+Dokumentversion: Übergabeentwurf zum Bediennachtrag, 9. Dezember 2026.
+Dokumentierter Anwendungscode: `19b207d8d60995bc27d92b6a0330b88ee5cf9e8b`,
+Datenbankschema `009`. Tatsächlich laufender Build und Betriebsfreigabe werden
+separat bestätigt; Hilfe & Produktinfo zeigt den bestätigten Laufzeitpin.
 Die Dokumentversion bezeichnet diese Unterlage; sie ist keine neue Programmversion.
 
 ## 1. Geltung und Übergabestatus
 
 Diese Unterlage richtet sich an technische Betreiber und die kundenseitige Betreuung.
-Sie beschreibt den bereitgestellten Importer, seine Abhängigkeiten, Betriebsabläufe,
+Sie beschreibt den genannten Funktionsstand, seine Abhängigkeiten, Betriebsabläufe,
 Schutzgrenzen und nachgewiesenen Ergebnisse. Sie enthält ausschließlich generische
 Pfade und Rollen. Tatsächliche Anschlussdaten, Dienstkonten, Instanzkennungen,
 Schlüssel, Empfänger und Sicherungsorte werden getrennt vertraulich verwaltet.
@@ -216,6 +218,7 @@ Rotationskopf und gebundene Rotationsaufträge. Die Migrationen sind im
 | 006 | Aktuelle Befunde, Korrekturen, technische Wiederholungen und Webjournal. |
 | 007 | Benachrichtigungspläne, Versandzustände und Nachweise. |
 | 008 | Additive Rotationsaufträge und Rotationskopf. |
+| 009 | Erweitert den Check für explizite Korrekturentscheidungen um manuelle duplicate-Abschlüsse; keine Umschreibung vorhandener Daten. |
 
 Migrationen werden nur für einen geprüften, gesicherten Lieferstand mit dem
 zugehörigen Migrator durchgeführt. Sie gehören nicht zum normalen Boot. Vorher/nachher
@@ -223,6 +226,13 @@ sind Schema, Instanz, Konfigurationskopf und relevante Datenbestände getrennt
 zurückzulesen. Keinen Bootstrap über eine vorhandene aktive Konfiguration erzwingen.
 Ein Image-Rollback ist kein Schema-Downgrade. Eine Kompatibilität früherer Images
 darf nur aus dem konkret geprüften Übergang abgeleitet werden.
+
+Schema009-Entscheidungen werden von früheren008-Images nicht vollständig verstanden.
+Vor einem Wechsel sind deshalb der konkrete Migrations-/Rückweg, unveränderte
+Altzeilen und die Sperre aller HTTP-/Worker-Schreibzugriffe zu prüfen. Nach neuen
+Entscheidungen oder Außenwirkungen darf kein alter Datenstand darüber restauriert
+werden. Ein erforderlicher Vorwärtsfix erhält neue Belege und Entscheidungen.
+Diese Unterlage erklärt diese Grenze, liefert aber keinen ungeprüften Downgradebefehl.
 
 Stabile Quellen-, Revisions- und Wirkungsidentitäten verhindern blindes erneutes
 Publizieren. Ein Datenbankeintrag allein kann jedoch eine externe Mail-/Graph-/
@@ -275,7 +285,7 @@ Datei entnimmt. Dessen Import, Konfiguration und Prüfung liegen außerhalb des 
 | Pending / busy | Arbeit oder reservierter Besitzer; noch kein erfolgreicher Abschluss. |
 | Unbekannt | Lesbarer, gewöhnlich nicht eindeutig zugeordneter Anhang; ausdrückliche zulässige Zuordnung möglich. |
 | Failed | Technischer/struktureller Fehler; Ursache klären und gegebenenfalls gezielte technische Wiederholung freigeben. |
-| Dublette | Regelgebundener vorhandener Ablagefall; kein pauschaler erneuter Schreibauftrag. |
+| Dublette | Automatischer Ablagefall oder ausdrückliche manuelle Entscheidung ohne Dateiexport; die manuelle Entscheidung erzeugt keinen Ablagebeleg. |
 | Ungewisse Wirkung | Erst reale Wirkung und bestehenden Beleg abgleichen; kein blindes Wiederholen. |
 | Erfolg | Erforderliche Ablage, Mailziel und gegebenenfalls Fahne sind bestätigt. |
 
@@ -295,6 +305,22 @@ Manifest und Bytes, ist lesend, erlaubt zwei parallele Originalantworten bis je
 ändert nur die Ansicht; es löscht keine Daten und bewegt keine Mails.
 
 ## 9. Zeitpläne, Sperren und Ressourcen
+
+Manuelle Dubletten sind ausdrücklich gespeicherte Benutzerentscheidungen mit
+Revision, Anhangs-/Befundbindung und Audit. Bei den unterstützten geschützten
+Hybridkonflikten sind nur Ignorieren/Dublette ohne Dateiexport zulässig; dies
+ändert weder Classifier noch die Freigabe von Exportkategorien. Weitere offene
+Anhänge und bestehende Datei-/Mailwirkungen bleiben erhalten. Offenfilter und
+Zähler berücksichtigen gültig gespeicherte Entscheidungen bereits vor dem
+späteren Korrekturkonsum, ohne einen Verarbeitungsabschluss vorzutäuschen.
+
+Der Originalabruf bündelt nur explizite Metadaten-GETs innerhalb einer einzelnen
+Anfrage und verwirft den Cache vor der frischen Nachprüfung nach dem Download.
+Quell-, Revisions-, Hash-, Größen- und Rollenprüfungen bleiben wirksam. Inline-PDF
+verlangt PDF-Bytes und ein passendes vorhandenes PDF-Format; andere Originale
+erhalten dadurch keine PDF-Freigabe. Der Benutzer startet den Abruf ausdrücklich
+über einen neuen Tab oder den weiterhin verfügbaren Download. Es gibt keinen
+neuen SMB-Lesepfad oder anfrageübergreifenden Originalcache.
 
 Am 05.12. sind acht systemd-Timer aktiv und enabled. Die sieben Anwendungstimer
 verwenden `Europe/Berlin`, persistente Fälligkeiten, eine Sekunde Genauigkeit und
@@ -333,6 +359,16 @@ Zeitstempel allein beweist keine Ruhe. Unbekannte Prozesse oder Wirkungen sperre
 den Abschluss. Flüchtige Sperrverzeichnisse nicht von Hand leeren.
 
 ## 10. Start, Drain, Stopp und Neustart
+
+Der Startvorlauf prüft die beiden konfigurierten CIFS-Ziele gegen eine gesondert
+vertrauensgeprüfte root-eigene fstab. Eine sichere reguläre fstab0644 ist erlaubt;
+die strengere Prüfung privater Geheimnisdateien bleibt unverändert. DNS und
+Mountbereitschaft werden begrenzt abgewartet: höchstens drei Startversuche je
+fehlendem Ziel, maximal70Sekunden gemeinsamer Vorlauf innerhalb des vorhandenen
+Gesamtstartbudgets. Bereits korrekte Mounts, genaue Quellen und sichere Optionen
+werden weiter geprüft. Es gibt keine lokale Ersatzablage und keine unbegrenzte
+Wiederholung. Nach unklarem Clientausgang oder offenem systemd-Job erfolgt kein
+weiterer Start; ein neuer Versuch setzt einen belastbar beendeten Fehlversuch voraus.
 
 Die Hostentrypoints und Profile werden als geprüfte feste Dateien installiert.
 Der gemeinsame stdlib-Einstieg `run-automation.py` bietet die Modi `start`, `drain`,
@@ -464,9 +500,8 @@ Registrierung neben einem bestehenden Auftrag.
 
 ## 13. Sicherung und Wiederherstellung
 
-Tägliche VM-/Offsite-Sicherung einschließlich SMBserver ist vom Betreiber bestätigt.
-Ein vollständiger VM-/Offsite-Restore mit anschließendem Gesamtfunktionsnachweis
-ist nicht belegt. Vor dem AP12deployment wurden logischer DBdump, relevante
+Umfang und Ergebnisse der VM-/Offsite-Sicherungen sowie tatsächliche Restoretests
+werden im vertraulichen Betreiberprotokoll nachgehalten. Vor dem AP12deployment wurden logischer DBdump, relevante
 Konfiguration/Dateien und Rechte gesichert sowie Manifest, Instanz und Schema
 zurückgelesen. Das ist keine tatsächlich ausgeführte DBwiederherstellung.
 
@@ -532,6 +567,10 @@ werden dadurch nicht automatisch freigegeben.
 
 ## 15. Abnahmebelege und offene Grenzen
 
+Die folgende Übersicht beschreibt historische Paketnachweise bis zum 05.12.2026.
+Aktuelle Betreiber- und Kundenabnahmen werden separat geführt; insbesondere
+ersetzt diese Übersicht keinen aktuellen Restore-, Rollen- oder Ablaufnachweis.
+
 | Bereich | Tatsächlicher Nachweis und Grenze |
 | --- | --- |
 | AD / AP01 | Echte Anmeldung, Rechte und Gesamtumfang durch Kunden abgenommen. Keine neue echte Kundenanmeldung aus späteren isolierten Browserfixtures ableiten. |
@@ -552,9 +591,10 @@ verlorenem flüchtigem Laufzustand erreichte vorbereitete neue Übernahme mit
 erhaltener Pause; dort wurde die API gezielt neu erzeugt, DB/Nginx blieben erhalten.
 Dies wird nicht als vollständig abgeschlossener neuer Wechsel umgedeutet.
 
-Offen bleiben der zukünftige reguläre Erneuerungsauslöser, vollständiger
-VM-/Offsite-Restore, der nächste reguläre Wartungslauf und die fachliche Abnahme am aktuellen Stand
-mit beiden AD-Rollen einschließlich Wochenbericht. Der Sonntagslauf vom 29.11.
+Gesondert zu verfolgen sind der zukünftige reguläre Erneuerungsauslöser,
+Restoreumfang, laufende Wartung sowie fachliche Ablauf- und Berichtsabnahme.
+Die jeweils bestätigten Ergebnisse und vereinbarten Ausnahmen stehen im
+Betreiberprotokoll. Der Sonntagslauf vom 29.11.
 ist mit APT-Abschluss, erforderlichem Neustart und Wiederanlauf belegt.
 Die RC03-Korrektur der Betriebsanzeige ist bereitgestellt: Gemeinsam fällige
 Inbox-/Korrekturtrigger werden anhand gebundener tatsächlicher Laufbelege
@@ -582,7 +622,7 @@ ReportLab und dessen eingebettete Vera-Schriften, erzeugt Inhaltsverzeichnis,
 Lesezeichen und Seitenzahlen ohne Netzwerkzugriff. Aufruf im Repository:
 
 ```text
-python -I -B tools/build_technical_pdf.py --document-label "RC05 | Dokumentstand 05.12.2026"
+python -I -B tools/build_technical_pdf.py --document-label "Bediennachtrag | Dokumentstand 09.12.2026"
 ```
 
 Die Ausgabe liegt unter `docs/handbuecher/Technische-Dokumentation.pdf`. Für
