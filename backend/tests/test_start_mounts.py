@@ -33,7 +33,7 @@ class MountStartTests(unittest.TestCase):
                 if args[0].endswith('systemd-escape'):return SimpleNamespace(stdout=(args[-1].strip('/').replace('/','-')+'.mount').encode())
                 if args[1]=='show':
                     unit=args[2];n=attempts.get(unit,0)
-                    values=dict(Job='7' if job and n or before_job else '0',InvocationID=f'{(0 if stale else n):032x}' if n else '',ActiveState='failed' if n else 'inactive',SubState='failed' if n else 'dead',Result='exit-code' if n else 'success',ControlPID='0')
+                    values=dict(Job='7' if job and n or before_job else '',InvocationID=f'{(0 if stale else n):032x}' if n else '',ActiveState='failed' if n else 'inactive',SubState='failed' if n else 'dead',Result='exit-code' if n else 'success',ControlPID='0')
                     return SimpleNamespace(returncode=0,stdout='\n'.join(k+'='+v for k,v in values.items()).encode())
                 unit=args[-1];attempts[unit]=attempts.get(unit,0)+1
                 if timeout:raise subprocess.TimeoutExpired(args,20)
@@ -84,3 +84,14 @@ class MountStartTests(unittest.TestCase):
                 values[path]=SimpleNamespace(st_uid=uid,st_mode=mode,st_size=100)
                 with self.assertRaisesRegex(ValueError,'host_fstab_untrusted'):r.system_fstab()
                 values.clear()
+
+    def test_real_show_empty_job_distinguishes_initial_and_terminal_state(self):
+        initial=b'ActiveState=inactive\nSubState=dead\nJob=\nInvocationID=\nControlPID=0\nResult=success\n'
+        terminal=b'ActiveState=failed\nSubState=failed\nJob=\nInvocationID=11111111111111111111111111111111\nControlPID=0\nResult=exit-code\n'
+        for raw,invocation in ((initial,''),(terminal,'1'*32)):
+            with patch.object(r.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=raw)):
+                self.assertEqual(r.mount_unit_state('fixture.mount',r.time.monotonic()+10)['InvocationID'],invocation)
+        for raw in (initial.replace(b'Job=\n',b''),initial+b'Job=\n',initial.replace(b'Job=\n',b'Job=7 /org/freedesktop/systemd1/job/7\n'),initial.replace(b'Job=\n',b'Job=0\n'),initial.replace(b'SubState=dead',b'SubState=mounting'),terminal.replace(b'InvocationID=' + b'1'*32,b'InvocationID='),terminal.replace(b'ControlPID=0',b'ControlPID=42'),initial+b'unparsed line\n'):
+            with patch.object(r.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=raw)):
+                with self.assertRaisesRegex(ValueError,'host_mount_start_unconfirmed'):
+                    r.mount_unit_state('fixture.mount',r.time.monotonic()+10)

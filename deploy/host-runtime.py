@@ -174,10 +174,17 @@ def mount_unit_state(unit, until):
     result=subprocess.run(['/usr/bin/systemctl','show',unit,'--property=Job,InvocationID,ActiveState,SubState,Result,ControlPID'],
         capture_output=True,env=ENV,timeout=seconds(until,5))
     if result.returncode:raise ValueError('host_mount_start_unconfirmed')
-    values=dict(line.split('=',1) for line in result.stdout.decode().splitlines() if '=' in line)
-    if (set(values)!={'Job','InvocationID','ActiveState','SubState','Result','ControlPID'}
-            or values['Job']!='0' or values['ControlPID']!='0'
-            or values['ActiveState'] not in {'inactive','failed'}):
+    lines=result.stdout.decode().splitlines()
+    if any('=' not in line for line in lines):raise ValueError('host_mount_start_unconfirmed')
+    pairs=[line.split('=',1) for line in lines]
+    values=dict(pairs)
+    invocation=values.get('InvocationID','')
+    if (len(pairs)!=6 or set(values)!={'Job','InvocationID','ActiveState','SubState','Result','ControlPID'}
+            or values['Job']!='' or values['ControlPID']!='0'
+            or (values['ActiveState'],values['SubState']) not in {('inactive','dead'),('failed','failed')}
+            or not re.fullmatch(r'[a-z-]+',values['Result'])
+            or invocation and (not re.fullmatch(r'[0-9a-f]{32}',invocation) or int(invocation,16)==0)
+            or not invocation and (values['ActiveState']!='inactive' or values['Result']!='success')):
         raise ValueError('host_mount_start_unconfirmed')
     return values
 
