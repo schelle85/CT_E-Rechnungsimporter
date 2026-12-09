@@ -4,6 +4,7 @@ WORKDIR /app
 COPY backend/requirements.lock ./
 RUN pip install --no-cache-dir -r requirements.lock
 COPY backend/app/ ./app/
+COPY docs/handbuecher/Handbuch-zum-Produkt.pdf ./app/resources/handbook.pdf
 COPY backend/migrations/ ./migrations/
 COPY backend/alembic.ini ./
 USER 10001:10001

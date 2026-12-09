@@ -3,6 +3,7 @@ import { Alert, Badge, Button, Group, Modal, Paper, Select, Stack, Text, Title }
 import { api, ApiError } from "./api";
 import { type PendingIntent, readPending, queuePending, beginPendingSend, closeRejectedPending, rejectPending, resolvePending, intentPath, receiptMatches } from "./pending-intents";
 import { type ProcessDetail, type ProcessingSettings, StatusBadge, dateTime, labels, reasonText } from "./processTypes";
+import { CopyHint } from "./CopyHint";
 import { attachmentNextStep, findingWarnings, mailCompletionHint } from "./processGuidance";
 
 export default function ProcessDialog({ detail, initialAttachment, settings, canEdit, identity, csrfToken, onClose, onChanged }: {
@@ -66,7 +67,7 @@ export default function ProcessDialog({ detail, initialAttachment, settings, can
     catch (error) { setNotice(error instanceof Error ? error.message : "Anforderung konnte nicht geschlossen werden."); }
   }
   const url = row ? "/api/attachments/" + row.id + "/original" : "";
-  const pdf = row?.current_finding?.format === "PDF" || row?.original_finding?.format === "PDF";
+  const pdf = [row?.current_finding?.format, row?.original_finding?.format].some(value => value === "PDF" || value === "ZUGFeRD/Factur-X");
   const completionHint = detail ? mailCompletionHint(detail.error_code, canEdit) : null;
   return <Modal opened={!!detail} onClose={busy ? () => undefined : onClose} title="Vorgang und Original" size="95vw" centered closeButtonProps={{ "aria-label": "Vorgang schließen", disabled: busy }} closeOnClickOutside={!busy} closeOnEscape={!busy}>
     {detail && <Stack gap="md">
@@ -79,8 +80,7 @@ export default function ProcessDialog({ detail, initialAttachment, settings, can
           {row?.can_read_original && settings?.preview_enabled ? <>
             <Group mb="sm"><Button component="a" href={url} target="_blank" rel="noopener" variant="light">In neuem Tab öffnen</Button>
               <Button component="a" href={url + "?download=true"} variant="subtle">Original herunterladen</Button></Group>
-            {pdf ? <iframe key={row.id} className="original-frame" title={"Original: " + row.name} src={url + "#toolbar=1&navpanes=0"} />
-              : <Paper withBorder className="original-empty"><Text>Dieses Format wird als Originaldatei zum Herunterladen bereitgestellt.</Text></Paper>}
+            <Paper withBorder p="md"><Text>{pdf ? "Das PDF öffnet sich über die Schaltfläche in einem neuen Tab. Der Browser bietet bei Bedarf den Download an." : "Dieses Format wird als Originaldatei zum Herunterladen bereitgestellt."}</Text></Paper>
             <Text size="xs" c="dimmed" mt="xs">Falls die Anzeige leer bleibt, öffnen Sie das Original in einem neuen Tab oder laden Sie es herunter. Eine geänderte oder fehlende Quelle wird nicht ersetzt.</Text>
           </> : <Paper withBorder className="original-empty"><Text>{settings && !settings.preview_enabled ? "Die Originalanzeige ist derzeit deaktiviert." : "Für diesen Anhang ist derzeit kein überprüfbares Original verfügbar."}</Text></Paper>}
         </div>
@@ -98,6 +98,7 @@ export default function ProcessDialog({ detail, initialAttachment, settings, can
             </button>)}</Stack></div>
           {row && <>
             <Paper withBorder p="md"><Text fw={600}>Anhangserkennung</Text><Text size="sm" mt={6}>{reasonText(row.current_finding)}</Text>
+              <CopyHint text={[reasonText(row.current_finding), ...findingWarnings(row.current_finding), attachmentNextStep(row.current_finding, canEdit, row.can_correct), "Prüfgrund: " + (row.current_finding?.reason || "ausstehend")].join("\n")} />
               {findingWarnings(row.current_finding).map(text => <Alert key={text} color="yellow" mt="xs">{text}</Alert>)}
               <Text size="sm" mt="xs">{attachmentNextStep(row.current_finding, canEdit, row.can_correct && !detail.archived && !pending && loadedKey === currentKey)}</Text>
               <Text size="sm" mt="xs">Zuordnung: {row.category || (row.approval ? labels[row.approval.decision] || row.approval.decision : "Offen")}</Text>

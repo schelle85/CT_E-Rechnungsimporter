@@ -100,6 +100,7 @@ def operate(mode,value,host,*,started=None):
     if mode=="drain":return runtime.drain(host,started+45)
     binding=runtime.profile(value["runtime_profile"],host)
     if mode=="start":
+        runtime.source_mounts(value,host,started+240)
         result=runtime.start(binding,value["public_origin"],host,started+240,preserve_drain=True,infrastructure_only=True)
         graph=load_processing("run-rotation.py").Controller(until=started+240).operate("resume",startup=True)
         if graph.get("ok") is True:

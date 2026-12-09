@@ -334,3 +334,12 @@ Konfiguration und interne Organisationsunterlagen werden separat verwaltet.
 Zum Abschluss sind eine Kundenanleitung als PDF, eine technische Dokumentation
 für Betreiber und Kunde sowie eine fortgeschriebene KI-Dokumentation als Markdown
 vorgesehen. Diese entstehen aus dem tatsächlich implementierten und geprüften Stand.
+
+## Ergänzungen für den nächsten bereitgestellten Stand
+
+- Der Startweg prüft die beiden bereits konfigurierten CIFS-Ziele und versucht fehlgeschlagene Mounts begrenzt erneut. Andere Quellen oder unsichere Mountoptionen werden nicht übernommen. Ein unklarer Startausgang wird nicht blind wiederholt.
+- Originale werden ausdrücklich in einem neuen Tab geöffnet. Erkannte hybride PDF-Rechnungen erhalten bei passender PDF-Signatur ebenfalls eine Inlineantwort. Der Download bleibt verfügbar. XML wird nicht als PDF ausgegeben. Vorschauabrufe bündeln wiederholte Graph-Metadaten nur innerhalb derselben Anfrage und prüfen Quelle/Manifest nach dem Download erneut.
+- „Hilfe & Produktinfo“ zeigt den bestätigten laufenden Quellpin und öffnet das mitgelieferte Handbuch nach Anmeldung. Ein Dokumentationscommit ist keine Laufzeitversion. Ist noch keine Releaseversion hinterlegt, wird dies ausdrücklich angezeigt.
+- Verständliche Anhangs- und Mailabschlusshinweise können kopiert werden. Erfolg und fehlende Clipboard-Berechtigung werden angezeigt. Das Kopieren versendet keine Nachricht.
+
+Diese Quelländerungen ändern weder die strenge Formaterkennung noch die PDF-/OCR-Grenzen. Sie sind erst nach gesondert geprüftem Bereitstellungsstand beim Betreiber verfügbar.

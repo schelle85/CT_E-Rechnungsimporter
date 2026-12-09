@@ -5,6 +5,7 @@ import Administration from "./Administration";
 import CertificateNotice from "./CertificateNotice";
 import { OperationsCard, useOperations } from "./OperationsStatus";
 import { stateColor, stateLabel } from "./operations";
+import { ProductInfo } from "./ProductInfo";
 import ProcessDialog from "./ProcessDialog";
 import { type Attachment, type PageResult, type Process, type ProcessDetail, type ProcessingSettings, type Stats, StatusBadge, dateTime, reasonText } from "./processTypes";
 
@@ -96,7 +97,7 @@ export default function App({ user, csrfToken, onLogout, onReauthenticate }: {
     <Drawer opened={mobile} onClose={() => setMobile(false)} title="Navigation" size="xs">{navigation}</Drawer>
     <div className="workspace"><header className="topbar"><Group gap="sm"><Button className="mobile-toggle" variant="subtle" onClick={() => setMobile(true)} aria-label="Navigation öffnen">☰</Button>
       <Text size="sm" c="dimmed">Arbeitsplatz <span className="breadcrumb">/ {pages.find(p => p.id === page)?.label}</span></Text></Group>
-      <Group gap="sm"><span className="avatar">{user.username.slice(0, 2).toUpperCase()}</span><div><Text size="sm" fw={600}>{user.username}</Text><Text size="xs" c="dimmed">{role} · AD</Text></div><Button size="xs" variant="subtle" onClick={onLogout}>Abmelden</Button></Group>
+      <Group gap="sm"><span className="avatar">{user.username.slice(0, 2).toUpperCase()}</span><div><Text size="sm" fw={600}>{user.username}</Text><Text size="xs" c="dimmed">{role} · AD</Text></div><ProductInfo /><Button size="xs" variant="subtle" onClick={onLogout}>Abmelden</Button></Group>
     </header><main id="main-content">
       <CertificateNotice />
       <Group justify="space-between" align="flex-end" mb="xl" gap="md"><div><Text className="eyebrow">E-RECHNUNGSIMPORTER</Text><Title order={1}>{pages.find(p => p.id === page)?.label}</Title>

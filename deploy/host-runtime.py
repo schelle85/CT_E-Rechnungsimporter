@@ -156,6 +156,61 @@ def drain(host,until,*,preserve_existing=False):
     return dict(ok=True,drained=True)
 
 
+def source_mounts(value, host, until):
+    """Retry only the two protected fstab targets, within the original startup budget."""
+    until=min(until,time.monotonic()+70)
+    processing=host.profile(value['processing_profile'],storage=False)
+    tls=tls_profile(value['tls_profile'],host)
+    host.protected('/etc/fstab')
+    targets=((processing['storage_root'],False),(tls['source_root'],True))
+    if len({target for target,_ in targets})!=2:raise ValueError('host_mount_targets_invalid')
+    with host.host_lock(LIFECYCLE_LOCK) as acquired:
+        if not acquired:raise ValueError('host_lifecycle_busy')
+        for target,readonly in targets:
+            if not isinstance(target,str) or not target.startswith('/') or target=='/':raise ValueError('host_mount_target_invalid')
+            if readonly:
+                expected=tls['expected_source']
+                def check():
+                    with Source(tls,host) as source:source.check()
+            else:
+                config=json.loads(host.protected(processing['processing_config']).read_text())
+                expected=config['expected_source']
+                def check():
+                    with host.CifsBinding(processing) as source:source.check()
+            def row(*,fstab=False):
+                args=['/usr/bin/findmnt','--json','--output','TARGET,SOURCE,FSTYPE','--mountpoint',target]
+                if fstab:args+=['--fstab','--evaluate']
+                r=subprocess.run(args,capture_output=True,env=ENV,timeout=seconds(until,5))
+                if r.returncode==1 and not fstab:return None
+                if r.returncode:raise ValueError('host_mount_binding_unavailable')
+                entries=json.loads(r.stdout).get('filesystems',[])
+                if len(entries)!=1:raise ValueError('host_mount_binding_invalid')
+                v=entries[0]
+                if (v.get('target')!=target or v.get('fstype')!='cifs'
+                        or str(v.get('source','')).rstrip('/').casefold()!=expected.rstrip('/').casefold()):
+                    raise ValueError('host_mount_binding_changed')
+                return v
+            row(fstab=True)
+            if row() is not None:
+                check()  # Wrong source/options are never repaired by remounting.
+                continue
+            escaped=subprocess.run(['/usr/bin/systemd-escape','--path','--suffix=mount',target],
+                capture_output=True,env=ENV,timeout=seconds(until,5),check=True).stdout.decode().strip()
+            if not re.fullmatch(r'[A-Za-z0-9_.\\-]+\.mount',escaped):raise ValueError('host_mount_unit_invalid')
+            for attempt in range(3):
+                try:
+                    r=subprocess.run(['/usr/bin/systemctl','start',escaped],capture_output=True,env=ENV,
+                        timeout=seconds(until,20))
+                except subprocess.TimeoutExpired:
+                    # systemd may still own the original job. Never issue another start blindly.
+                    raise ValueError('host_mount_start_unconfirmed') from None
+                if row() is not None:
+                    check();break
+                if r.returncode==0:raise ValueError('host_mount_not_confirmed')
+                if attempt==2:raise ValueError('host_mount_unavailable')
+                time.sleep(seconds(until,2))
+
+
 def start(binding,origin,host,until,*,preserve_drain=False,infrastructure_only=False):
     with host.host_lock(LIFECYCLE_LOCK) as acquired:
         if not acquired:raise ValueError("host_lifecycle_busy")

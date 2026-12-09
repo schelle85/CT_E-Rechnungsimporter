@@ -1,4 +1,6 @@
 """Non-privileged spawned reader; no journal mutations and only GET Graph methods."""
+import copy
+import time
 import hashlib
 import json
 import os
@@ -13,8 +15,15 @@ MAX_BYTES=26214400
 
 
 class ReadOnlyGraph:
-    def __init__(self, client):
+    def __init__(self, client, *, message_id=None):
         self._client=client
+        self._metadata={}
+        self._cache_urls=set()
+        if message_id is not None:
+            self._cache_urls.update({client.root+'/mailFolders/inbox',client.root+'/mailFolders/inbox/childFolders'})
+            from urllib.parse import quote
+            self._cache_urls.add(client.root+'/messages/'+quote(message_id,safe=''))
+        self.metadata_gets=self.byte_gets=0
         self.config,self.root,self.clock=client.config,client.root,client.clock
 
     def _checked_url(self, *args, **kwargs):
@@ -22,18 +31,29 @@ class ReadOnlyGraph:
 
     def _json(self, method, *args, **kwargs):
         if method!='GET':raise GraphError('preview_write_forbidden')
-        return self._client._json(method,*args,**kwargs)
+        url=args[0] if args else None
+        key=json.dumps([url,kwargs],sort_keys=True)
+        if url in self._cache_urls and key in self._metadata:return copy.deepcopy(self._metadata[key])
+        self.metadata_gets+=1
+        value=self._client._json(method,*args,**kwargs)
+        if url in self._cache_urls and len(self._metadata)<3:self._metadata[key]=copy.deepcopy(value)
+        return value
 
     def _response(self, method, *args, **kwargs):
         if method!='GET':raise GraphError('preview_write_forbidden')
+        self.byte_gets+=1
         return self._client._response(method,*args,**kwargs)
+
+    def fresh_metadata(self):
+        self._metadata.clear()
 
 
 def read_original(snapshot, directory, config, credential):
+    started=time.monotonic()
     message=snapshot['message'];selected=snapshot['selected']
     tempfile.tempdir=directory  # Also controls graph_mail's existing TemporaryFile.
     with operator_client(config,credential) as raw:
-        client=ReadOnlyGraph(raw)
+        client=ReadOnlyGraph(raw,message_id=message['graph_id'])
         observed=Mailbox(client).message(message['graph_id'])
         allowed={message['current_parent']}
         if message['close_key'] and message['close_payload']:
@@ -63,10 +83,14 @@ def read_original(snapshot, directory, config, credential):
         if size!=selected['byte_size'] or checksum.hexdigest()!=selected['raw_sha256']:
             raise GraphError('preview_content_changed')
         # Revalidate selected source and full known manifest after the download as well.
-        reader.attachments(message['graph_id'])
+        client.fresh_metadata()
+        after=reader.attachments(message['graph_id'])
+        if sum(item.id==selected['graph_id'] for item in after)!=1:raise GraphError('preview_source_changed')
         finding=json.loads(selected['effective_finding'] or '{}')
         original=json.loads(selected['original_finding'] or '{}')
-        return {'ok':True,'size':size,'sha256':checksum.hexdigest(),'pdf':magic==b'%PDF-' and (finding.get('format') or original.get('format'))=='PDF'}
+        return {'ok':True,'size':size,'sha256':checksum.hexdigest(),
+                'diagnostics':dict(metadata_gets=client.metadata_gets,byte_gets=client.byte_gets,elapsed_ms=round((time.monotonic()-started)*1000)),
+                'pdf':magic==b'%PDF-' and (finding.get('format') or original.get('format')) in {'PDF','ZUGFeRD/Factur-X'}}
 
 
 def preview_child(connection, snapshot, directory, config, credential, access_transfer=None):

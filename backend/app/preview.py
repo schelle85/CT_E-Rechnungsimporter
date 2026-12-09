@@ -1,4 +1,5 @@
 """Two bounded original responses, owning child, private files and slot until ASGI end."""
+import logging
 import hashlib
 from contextlib import ExitStack
 import json
@@ -127,6 +128,10 @@ class ManagedOriginal(Response):
                         admission.close()  # Child is reaped; only checked local bytes remain to stream.
                         if not isinstance(result,dict) or result.get('ok') is not True:
                             raise AccessError(409,'Original ist nicht verfügbar oder wurde geändert.')
+                        metrics=result.get('diagnostics',{})
+                        if isinstance(metrics,dict):
+                            logging.getLogger(__name__).info('original_read metadata_gets=%s byte_gets=%s elapsed_ms=%s',
+                                *[metrics.get(k) if type(metrics.get(k)) is int else None for k in ('metadata_gets','byte_gets','elapsed_ms')])
                         selected=snapshot['selected']
                         if result.get('size')!=selected['byte_size'] or result.get('sha256')!=selected['raw_sha256']:
                             raise AccessError(409,'Original konnte nicht vollständig überprüft werden.')

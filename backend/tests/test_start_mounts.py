@@ -1,0 +1,60 @@
+"""Bounded fstab/systemd retry policy. Real CIFS validation remains the existing host contract."""
+from contextlib import contextmanager
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+from test_automation_runtime import host_module
+r=host_module('mount_start_runtime','host-runtime.py')
+
+class MountStartTests(unittest.TestCase):
+    def run_case(self, *, failures=0, wrong=False, bad_fstab=False, timeout=False, lock=True):
+        calls=[];mounted=set();attempts={};checks=[]
+        with tempfile.TemporaryDirectory() as d:
+            config=Path(d)/'processing.json';config.write_text(json.dumps(dict(expected_source='//files.example.invalid/importer$')))
+            processing=dict(storage_root='/fixture/importer',processing_config=str(config));tls=dict(source_root='/fixture/ssl',expected_source='//tls.example.invalid/ssl$')
+            @contextmanager
+            def locked(*_):yield lock
+            @contextmanager
+            def checked(v,*_):checks.append(v);yield SimpleNamespace(check=lambda:None)
+            h=SimpleNamespace(profile=lambda *a,**k:processing,protected=lambda p:config if p==str(config) else Path(p),host_lock=locked,CifsBinding=checked)
+            sources={'/fixture/importer':'//files.example.invalid/importer$','/fixture/ssl':'//tls.example.invalid/ssl$'}
+            def run(args,**kw):
+                calls.append(args)
+                if args[0].endswith('findmnt'):
+                    target=args[args.index('--mountpoint')+1]
+                    if '--fstab' not in args and target not in mounted and not wrong:return SimpleNamespace(returncode=1,stdout=b'')
+                    row=dict(target=target,source='//wrong/share' if wrong or bad_fstab else sources[target],fstype='cifs')
+                    return SimpleNamespace(returncode=0,stdout=json.dumps(dict(filesystems=[row])).encode())
+                if args[0].endswith('systemd-escape'):return SimpleNamespace(stdout=(args[-1].strip('/').replace('/','-')+'.mount').encode())
+                unit=args[-1];attempts[unit]=attempts.get(unit,0)+1
+                if timeout:raise subprocess.TimeoutExpired(args,20)
+                if attempts[unit]>failures:mounted.add('/'+unit[:-6].replace('-','/'))
+                return SimpleNamespace(returncode=int(attempts[unit]<=failures))
+            clock=[0.0]
+            with patch.object(r,'tls_profile',return_value=tls),patch.object(r,'Source',side_effect=checked),patch.object(r.subprocess,'run',side_effect=run),patch.object(r.time,'monotonic',side_effect=lambda:clock[0]),patch.object(r.time,'sleep',side_effect=lambda n:clock.__setitem__(0,clock[0]+n)):
+                try:r.source_mounts(dict(processing_profile='/protected',tls_profile='/protected'),h,240)
+                except Exception:
+                    self.calls=calls;self.attempts=attempts;raise
+            return calls,attempts,checks
+    def test_delayed_dns_recovers_exact_two_targets_and_validates_actual_sources(self):
+        calls,attempts,checks=self.run_case(failures=1)
+        self.assertEqual(list(attempts.values()),[2,2]);self.assertEqual(len(checks),2)
+        starts=[a for a in calls if a[0].endswith('systemctl')]
+        self.assertEqual({a[-1] for a in starts},{'fixture-importer.mount','fixture-ssl.mount'})
+    def test_persistent_failure_has_three_attempts_and_no_second_target(self):
+        with self.assertRaisesRegex(ValueError,'host_mount_unavailable'):self.run_case(failures=10)
+        self.assertEqual(list(self.attempts.values()),[3])
+    def test_wrong_mounted_source_or_fstab_never_remounts(self):
+        for kw in (dict(wrong=True),dict(bad_fstab=True)):
+            with self.assertRaisesRegex(ValueError,'host_mount_binding_changed'):self.run_case(**kw)
+            self.assertFalse(any(a[0].endswith('systemctl') for a in self.calls))
+    def test_unknown_systemd_outcome_is_not_replayed(self):
+        with self.assertRaisesRegex(ValueError,'host_mount_start_unconfirmed'):self.run_case(timeout=True)
+        self.assertEqual(list(self.attempts.values()),[1])
+    def test_lifecycle_conflict_has_no_mount_effect(self):
+        with self.assertRaisesRegex(ValueError,'host_lifecycle_busy'):self.run_case(lock=False)
+        self.assertEqual(self.calls,[])
