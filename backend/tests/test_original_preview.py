@@ -1,5 +1,5 @@
 from graph_access_test_support import transport_access
-from graph_access_test_support import admitted_transport
+from contextlib import nullcontext
 from unittest.mock import patch
 """Real spawned reader lifetimes and authenticated original HTTP route; synthetic bytes only."""
 import asyncio
@@ -42,7 +42,12 @@ def changed_worker(connection,snapshot,directory,*_):
 class OriginalTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         await fixture.ProcessApiTests.asyncSetUp(self)
-        for mock in (patch("app.graph_access_runtime.api_operation",side_effect=admitted_transport),
+        # This HTTP response fixture starts good_worker, which reads no Graph data.
+        # Match the existing PreviewLifetimeTests seam: no runtime admission context
+        # and a stubbed ChildAccess. Synthetic transport permits are intentionally
+        # forbidden from transfer(); production admission/transfer guards stay real
+        # in the separate graph_access bridge tests.
+        for mock in (patch("app.graph_access_runtime.api_operation",side_effect=lambda *_:nullcontext()),
                 patch("app.graph_access_runtime.ChildAccess",return_value=None)):
             mock.start();self.addCleanup(mock.stop)
         self.preview_root=Path(self.temp.name)/'preview';self.preview_root.mkdir(mode=0o700)
