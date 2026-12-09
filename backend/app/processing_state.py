@@ -7,8 +7,9 @@ from uuid import uuid4
 import sqlalchemy as sa
 from sqlalchemy.exc import IntegrityError
 from app.graph_mail import Attachment
+from app.correction_policy import allowed_decisions
 from app.processing_plan import (AttachmentOutcome, ProcessingError, attachment_key, checked_finding,
-                                 correction_allowed, mail_decision, signature_image, source_manifest)
+                                 mail_decision, signature_image, source_manifest)
 from app.storage_plan import StorageRequest, digest
 
 metadata = sa.MetaData()
@@ -71,7 +72,7 @@ corrections = sa.Table("processing_corrections", metadata,
     sa.Column("approved_at", sa.BigInteger, nullable=False),
     sa.Column("state", sa.String(24), nullable=False),
     sa.Column("applied_revision", sa.Integer),
-    sa.CheckConstraint("decision IN ('PDF','Zahlungsavis','Mahnung','ignored')", name="processing_correction_decision"),
+    sa.CheckConstraint("decision IN ('PDF','Zahlungsavis','Mahnung','ignored','duplicate')", name="processing_correction_decision"),
     sa.CheckConstraint("state IN ('approved','processing','processed','failed')", name="processing_correction_state"))
 
 
@@ -376,14 +377,14 @@ class ProcessingStore:
                 corrections.c.applied_revision == revision, corrections.c.state == "processing")).mappings().all()
             for correction in pending:
                 row = self._attachment(connection, key, correction["attachment_key"])
-                state = "processed" if row["effective_status"] == "ignored" or row["storage_state"] in {"stored", "duplicate"} else "failed"
+                state = "processed" if row["effective_status"] in {"ignored", "duplicate"} or row["storage_state"] in {"stored", "duplicate"} else "failed"
                 connection.execute(corrections.update().where(corrections.c.correction_key == correction["correction_key"]).values(state=state))
                 if correction["request_payload"]:
                     self._decision_log(connection,correction["approved_by"],"attachment_correction_result",self.clock(),correction["correction_key"],state)
 
     def approved_correction(self, attachment_key, approval_id, decision, actor, approved_at):
         """Internal consumption boundary for already approved decisions; no HTTP/GUI approval route."""
-        if (decision not in {"PDF", "Zahlungsavis", "Mahnung", "ignored"} or not isinstance(approval_id, str) or not approval_id
+        if (decision not in {"PDF", "Zahlungsavis", "Mahnung", "ignored", "duplicate"} or not isinstance(approval_id, str) or not approval_id
                 or len(approval_id) > 128 or not isinstance(actor, str) or not actor or len(actor) > 512 or type(approved_at) is not int):
             raise ProcessingError("processing_correction_invalid")
         with self.engine.connect() as lookup:
@@ -403,7 +404,7 @@ class ProcessingStore:
             if connection.execute(sa.select(retries.c.request_key).where(retries.c.message_key == row["message_key"],
                     retries.c.state == "requested").with_for_update()).first():
                 raise ProcessingError("processing_predecessor_unresolved")
-            if row["effective_status"] != "unknown" or not correction_allowed(finding):
+            if row["effective_status"] != "unknown" or decision not in allowed_decisions(finding):
                 raise ProcessingError("processing_correction_forbidden")
             connection.execute(corrections.insert().values(**values))
             return key
@@ -432,11 +433,11 @@ class ProcessingStore:
                 current = json.loads(row["effective_finding"] or "{}")
                 if (row["effective_status"] != "unknown" or digest(current) != item["expected_finding"]
                         or row["finding_revision"] != item["expected_revision"]
-                        or not correction_allowed(current) or row["effect_key"]):
+                        or item["decision"] not in allowed_decisions(current) or row["effect_key"]):
                     raise ProcessingError("processing_correction_conflict")
                 connection.execute(attachments.update().where(attachments.c.attachment_key == row["attachment_key"]).values(
-                    effective_status="ignored" if item["decision"] == "ignored" else "recognized",
-                    category=None if item["decision"] == "ignored" else item["decision"]))
+                    effective_status=item["decision"] if item["decision"] in {"ignored", "duplicate"} else "recognized",
+                    category=None if item["decision"] in {"ignored", "duplicate"} else item["decision"]))
                 connection.execute(corrections.update().where(corrections.c.correction_key == item["correction_key"]).values(
                     state="processing", applied_revision=revision))
                 if item["request_payload"]:

@@ -114,3 +114,27 @@ class ProcessApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.json()['state'],'requested')
         self.assertEqual(self.store.get_message(key)['revision'],0)
         self.assertEqual((await self.client.post(path,json=body,headers=self.headers())).json(),response.json())
+
+    async def test_manual_hybrid_closure_requires_admin_csrf_and_never_grants_export(self):
+        import json
+        import sqlalchemy as sa
+        from app.processing_state import attachments
+        key=self.mail(specs=[('a1','synthetic-hybrid.pdf','unknown',None,'hybrid_profile_mismatch')])
+        with self.engine.begin() as c:
+            row=c.execute(sa.select(attachments).where(attachments.c.message_key==key)).mappings().one()
+            finding=json.loads(row['effective_finding']);finding.update(method='structure',format=None)
+            c.execute(attachments.update().where(attachments.c.message_key==key).values(effective_finding=json.dumps(finding)))
+        await self.login('reader')
+        row=(await self.client.get('/api/processes/'+key)).json()['attachments'][0]
+        self.assertEqual(row['allowed_decisions'],['ignored','duplicate'])
+        body=dict(request_id='manual-duplicate',expected_revision=0,finding_revision=row['finding_revision'],finding_key=row['finding_key'],source_sha256=row['sha256'],decision='duplicate')
+        path='/api/attachments/'+row['id']+'/approve'
+        self.assertEqual((await self.client.post(path,json=body,headers=self.headers())).status_code,403)
+        await self.login('admin')
+        self.assertEqual((await self.client.post(path,json=body)).status_code,403)
+        self.assertEqual((await self.client.post(path,json={**body,'decision':'PDF'},headers=self.headers())).status_code,409)
+        response=await self.client.post(path,json=body,headers=self.headers())
+        self.assertEqual(response.status_code,200,response.text)
+        self.assertEqual(response.json()['decision'],'duplicate')
+        self.assertEqual((await self.client.get('/api/unknown')).json()['total'],0)
+        self.assertEqual(self.store.get_message(key)['revision'],0)

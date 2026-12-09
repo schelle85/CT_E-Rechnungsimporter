@@ -1,11 +1,12 @@
 import { Badge } from "@mantine/core";
 import { recognitionText } from "./processGuidance";
+export type DecisionConfirmation = { attachmentId: string; receipt: NonNullable<Attachment["approval"]> };
 export type Finding = { status: string; category: string | null; reason: string; method?: string; format?: string; rule_version?: string; warnings?: string[] };
 export type Attachment = {
   id: string; message_id: string; name: string; byte_size: number | null; sha256: string | null;
   status: string; recognition_status: string | null; category: string | null;
   original_finding: Finding | null; current_finding: Finding | null; finding_key: string | null; finding_revision: number;
-  can_correct: boolean; can_read_original: boolean; signature_exception: boolean;
+  can_correct: boolean; correction_block?: string | null; allowed_decisions?: string[]; can_read_original: boolean; signature_exception: boolean;
   storage_state: string | null; storage_target: string | null; error_code: string | null;
   approval: null | { id: string; decision: string; actor: string; approved_at: number; state: string; applied_revision: number | null };
   storage_receipt: null | { id: string; state: string; target: string | null; duplicate_of: string | null; publication_attempts: number; updated_at: number };
@@ -17,7 +18,7 @@ export type Process = {
   destination: string | null; mail_action_confirmed: boolean; error_code: string | null;
 };
 export type ProcessDetail = Process & {
-  attachments: Attachment[]; can_retry: boolean;
+  attachments: Attachment[]; can_retry: boolean; retry_mode?: "new" | "resume" | null;
   retry_requests: { request_key: string; state: string; actor: string; requested_at: number; applied_revision: number | null; error_code: string | null }[];
   finding_history: { attachment_id: string; revision: number; finding: Finding; recorded_at: number }[];
 };

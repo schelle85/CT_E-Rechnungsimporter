@@ -7,7 +7,8 @@ import time
 from zoneinfo import ZoneInfo
 import sqlalchemy as sa
 from app.errors import AccessError
-from app.processing_plan import correction_allowed
+from app.correction_status import correction_block
+from app.correction_policy import allowed_decisions
 from app.processing_state import attachments, corrections, messages, findings, retries, controls
 from app.storage_plan import CATEGORIES, digest
 from app.storage_state import operations
@@ -69,6 +70,10 @@ class ProcessQueries:
             ~sa.exists(sa.select(corrections.c.correction_key).where(
                 corrections.c.attachment_key == attachments.c.attachment_key)))
 
+    @staticmethod
+    def duplicate():
+        return sa.or_(attachments.c.storage_state == "duplicate", attachments.c.effective_status == "duplicate")
+
     def conditions(self, *, view="active", search="", state=None, category=None, duplicate=None,
                    received_from=None, received_to=None, now=None):
         if view not in {"active", "archive"} or not isinstance(search, str) or len(search) > 200:
@@ -87,7 +92,7 @@ class ProcessQueries:
         if category:
             parts.append(has(attachments.c.category == category))
         if duplicate is not None:
-            predicate = has(attachments.c.storage_state == "duplicate")
+            predicate = has(self.duplicate())
             parts.append(predicate if duplicate else ~predicate)
         if search.strip():
             value = search.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_")
@@ -129,23 +134,22 @@ class ProcessQueries:
             status = "approved"
         elif row["effective_status"] == "unknown":
             status = "unknown"
-        elif complete and (row["effective_status"] == "ignored" or row["storage_state"] in {"stored", "duplicate"}):
+        elif complete and (row["effective_status"] in {"ignored", "duplicate"} or row["storage_state"] in {"stored", "duplicate"}):
             status = "processed"
         elif active or approval and approval["state"] == "processing":
             status = "processing"
         else:
             status = "waiting"
-        allowed = (row["effective_status"] == "unknown" and current and correction_allowed(current) and not approval
-            and row["raw_sha256"] is not None and complete and not message["owner"] and not retry_pending
-            and message["state"] in {"waiting_correction", "done", "failed"}
-            and message["created_at"] >= archive_boundary(now))
+        blocked = correction_block(row, message, current, approval,
+            archived=message["created_at"] < archive_boundary(now), retry_pending=retry_pending, now=int(now))
         return {
             "id": row["attachment_key"], "message_id": message["message_key"], "name": source[1],
             "kind": source[5], "inline": source[4], "byte_size": row["byte_size"], "sha256": row["raw_sha256"],
             "status": status, "recognition_status": row["effective_status"], "category": row["category"],
             "original_finding": original, "current_finding": current,
             "finding_key": digest(current) if current else None, "finding_revision": row["finding_revision"],
-            "can_correct": bool(allowed),
+            "can_correct": blocked is None, "correction_block": blocked,
+            "allowed_decisions": list(allowed_decisions(current)) if blocked is None else [],
             "can_read_original": bool(source[5] == "file" and row["raw_sha256"] is not None and row["byte_size"] is not None),
             "signature_exception": bool(row["signature"]), "storage_state": row["storage_state"],
             "storage_target": row["storage_target"], "error_code": row["error_code"],
@@ -176,7 +180,7 @@ class ProcessQueries:
             "completed_revision": row["completed_revision"], "archived": row["created_at"] < archive_boundary(now),
             "owner_active": bool(row["owner"] and row["lease_until"] > int(now)),
             "attachment_count": len(children), "unknown_open": open_unknown,
-            "duplicate_count": sum(child["storage_state"] == "duplicate" for child in children),
+            "duplicate_count": sum(child["storage_state"] == "duplicate" or child["effective_status"] == "duplicate" for child in children),
             "stored_count": sum(child["storage_state"] == "stored" for child in children),
             "failed_count": sum(child["effective_status"] == "failed" or child["storage_state"] == "failed" for child in children),
             "categories": sorted({child["category"] for child in children if child["category"]}),
@@ -222,9 +226,11 @@ class ProcessQueries:
                       "recorded_at":row["recorded_at"]} for row in connection.execute(sa.select(findings).where(
                           findings.c.attachment_key.in_([row["attachment_key"] for row in children]))
                           .order_by(findings.c.revision,findings.c.recorded_at,findings.c.finding_key)).mappings()]
+            plan=retry_plan(connection,message,children,now)
             return {**self.summary(message, children, approvals, now=now),
                 "retry_requests":[retry_receipt(row) for row in requests], "finding_history":history,
-                "can_retry":bool(setting and not pending and retry_plan(connection,message,children,now)), "attachments": [
+                "retry_mode": (plan or {}).get("mode"),
+                "can_retry":bool(setting and not pending and plan), "attachments": [
                 self.attachment(row, message, approvals.get(row["attachment_key"]), receipts.get(row["effect_key"]), now=now, retry_pending=pending) for row in children]}
 
     def unknown(self, *, page=1, page_size=25, view="active", search=""):
@@ -256,7 +262,7 @@ class ProcessQueries:
             scope = attachments.c.message_key.in_(selected)
             counts = connection.execute(sa.select(sa.func.count().label("attachments"),
                 sa.func.coalesce(sa.func.sum(sa.case((self.unassigned(), 1), else_=0)), 0).label("unknown_open"),
-                sa.func.coalesce(sa.func.sum(sa.case((attachments.c.storage_state == "duplicate", 1), else_=0)), 0).label("duplicates"),
+                sa.func.coalesce(sa.func.sum(sa.case((self.duplicate(), 1), else_=0)), 0).label("duplicates"),
                 sa.func.coalesce(sa.func.sum(sa.case((attachments.c.storage_state == "stored", 1), else_=0)), 0).label("stored"))
                 .select_from(attachments).where(scope)).mappings().one()
             total = connection.execute(sa.select(sa.func.count()).select_from(selected.subquery())).scalar_one()

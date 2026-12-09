@@ -105,7 +105,7 @@ class AttachmentOutcome:
     storage: str | None = None
 
     def __post_init__(self):
-        if self.status not in {"pending", "recognized", "unknown", "ignored", "failed"}:
+        if self.status not in {"pending", "recognized", "unknown", "ignored", "failed", "duplicate"}:
             raise ProcessingError("processing_outcome_invalid")
         if self.status == "recognized":
             if not isinstance(self.category, str) or self.category not in CATEGORIES:
@@ -132,7 +132,7 @@ def mail_decision(outcomes):
         return MailDecision("Failed", "failed")
     if any(value.status == "unknown" for value in values):
         return MailDecision("unzugeordnet", "waiting_correction")
-    if any(value.storage == "duplicate" for value in values):
+    if any(value.storage == "duplicate" or value.status == "duplicate" for value in values):
         return MailDecision("unzugeordnet", "done")
     categories = {value.category for value in values if value.status == "recognized"}
     for category, target in (("Mahnung", "Mahnung"), ("PDF", "Nachfragen"), ("Zahlungsavis", "Zahlungsavis"), ("E-Rechnung", "Success")):

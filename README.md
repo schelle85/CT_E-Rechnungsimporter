@@ -343,3 +343,26 @@ vorgesehen. Diese entstehen aus dem tatsächlich implementierten und geprüften 
 - Verständliche Anhangs- und Mailabschlusshinweise können kopiert werden. Erfolg und fehlende Clipboard-Berechtigung werden angezeigt. Das Kopieren versendet keine Nachricht.
 
 Diese Quelländerungen ändern weder die strenge Formaterkennung noch die PDF-/OCR-Grenzen. Sie sind erst nach gesondert geprüftem Bereitstellungsstand beim Betreiber verfügbar.
+
+
+Unbekannt-Bearbeitung: Eine bestätigte Einzelentscheidung aktualisiert die offene
+Liste und ihre Zähler sofort. Weitere offene Anhänge bleiben sichtbar. Die
+Bestätigung ist noch kein Beleg für den späteren Datei- oder Mailabschluss.
+Ein Verwaltungskonto kann einen Anhang ausdrücklich als manuelle Dublette
+abschließen. Dafür wird keine zusätzliche Datei exportiert und kein automatischer
+KW-Dublettenbeleg erfunden. Die Mail folgt der bestehenden Dubletten-Zielregel
+`unzugeordnet`, wobei Fehler und andere offene Anhänge ihre bisherige Priorität behalten.
+
+Bei den gespeicherten Hybridbefunden `hybrid_profile_mismatch` und
+`unsupported_hybrid_version` kann ein Verwaltungskonto ausdrücklich nur
+„Ignorieren“ oder „Dublette“ wählen. Eine Exportzuordnung bleibt gesperrt.
+Technisch fehlgeschlagene oder unsichere Dokumente erhalten dadurch keine Freigabe.
+Originalbefund, Benutzerentscheidung und Bearbeitungsnachweis bleiben getrennt
+nachvollziehbar. Laufende Verarbeitung, offene Wirkungen und alte Revisionen
+werden weiterhin geschützt. Der bisherige Abschluss kann nur über den vorhandenen,
+zustandsgeprüften Wiederaufnahmepfad fortgesetzt werden.
+
+Diese Erweiterung benötigt die additive Migration `009_manual_duplicate`, die
+nur die zulässigen Entscheidungswerte erweitert. Historische Zeilen werden nicht
+umgeschrieben. Ein Rückweg auf ältere Software muss neue Entscheidungen erhalten
+und vor Bereitstellung separat geprüft sein. Kein destruktiver Schema-Downgrade.

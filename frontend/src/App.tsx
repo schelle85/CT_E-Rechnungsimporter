@@ -7,7 +7,7 @@ import { OperationsCard, useOperations } from "./OperationsStatus";
 import { stateColor, stateLabel } from "./operations";
 import { ProductInfo } from "./ProductInfo";
 import ProcessDialog from "./ProcessDialog";
-import { type Attachment, type PageResult, type Process, type ProcessDetail, type ProcessingSettings, type Stats, StatusBadge, dateTime, reasonText } from "./processTypes";
+import { type DecisionConfirmation, type Attachment, type PageResult, type Process, type ProcessDetail, type ProcessingSettings, type Stats, StatusBadge, dateTime, reasonText } from "./processTypes";
 
 type Page = "overview" | "processes" | "unknown" | "archive" | "admin";
 const pages: { id: Page; label: string; icon: string }[] = [
@@ -31,7 +31,7 @@ export default function App({ user, csrfToken, onLogout, onReauthenticate }: {
   const [duplicate, setDuplicate] = useState<string | null>(null), [from, setFrom] = useState(""), [to, setTo] = useState("");
   const [loading, setLoading] = useState(true), [error, setError] = useState("");
   const [detail, setDetail] = useState<ProcessDetail | null>(null), [initialAttachment, setInitialAttachment] = useState<string | null>(null);
-  const [detailBusy, setDetailBusy] = useState(false);
+  const [detailBusy, setDetailBusy] = useState(false), [detailError, setDetailError] = useState("");
   const detailSequence = useRef(0);
   const role = user.role === "admin" ? "Verwaltung" : "Lesen";
   const operations = useOperations(), operationState = operations.status?.state ?? "unknown";
@@ -67,12 +67,22 @@ export default function App({ user, csrfToken, onLogout, onReauthenticate }: {
     } catch (e) { if (sequence === detailSequence.current) setError(e instanceof Error ? e.message : "Details sind nicht verfügbar."); }
     finally { if (sequence === detailSequence.current) setDetailBusy(false); }
   }
-  async function changed() {
+  async function changed(confirmed?: DecisionConfirmation) {
+    // Only a matching server receipt reaches here. Refresh the list/counts independently
+    // of detail loading so a failed detail GET cannot leave the open queue stale.
+    setVersion(value => value + 1); setDetailError("");
+    if (confirmed) setDetail(current => current ? { ...current, attachments: current.attachments.map(row =>
+      row.id === confirmed.attachmentId ? { ...row, can_correct: false, approval: confirmed.receipt,
+        status: confirmed.receipt.state === "approved" ? "approved" : "waiting" } : row) } : current);
     if (detail) {
-      const key = detail.id, value = await api<ProcessDetail>("/api/processes/" + key);
-      setDetail(current => current?.id === key ? value : current);
+      const key = detail.id, sequence = ++detailSequence.current;
+      try {
+        const value = await api<ProcessDetail>("/api/processes/" + key);
+        if (sequence === detailSequence.current) setDetail(current => current?.id === key ? value : current);
+      } catch {
+        if (sequence === detailSequence.current) setDetailError("Die Vorgangsdetails konnten noch nicht neu geladen werden. Die bestätigte Anforderung bleibt gespeichert. Bitte aktualisieren.");
+      }
     }
-    setVersion(value => value + 1);
   }
   const navigation = <>
     <div className="brand"><span className="brand-mark">E</span><div>E-Rechnungen<small>IMPORTER</small></div></div>
@@ -105,6 +115,7 @@ export default function App({ user, csrfToken, onLogout, onReauthenticate }: {
         <Group><Badge variant="light">{role} · AD geprüft</Badge><Button variant="light" onClick={() => { setVersion(v => v + 1); void operations.refresh(); }} loading={loading}>Aktualisieren</Button></Group>
       </Group>
       {error && <Alert role="alert" color="red" mb="lg">{error}</Alert>}
+      {detailError && <Alert role="alert" color="yellow" mb="lg">{detailError}</Alert>}
       {page === "overview" && <>
         <OperationsCard />
         <div className="metric-grid">{[

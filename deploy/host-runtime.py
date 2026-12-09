@@ -156,12 +156,38 @@ def drain(host,until,*,preserve_existing=False):
     return dict(ok=True,drained=True)
 
 
+def system_fstab(path='/etc/fstab'):
+    """Public system configuration: root-owned, no writable/symlink path component."""
+    path=Path(path)
+    if not path.is_absolute():raise ValueError('host_fstab_untrusted')
+    for parent in reversed(path.parents):
+        info=parent.lstat()
+        if info.st_uid!=0 or info.st_mode & 0o022 or not stat.S_ISDIR(info.st_mode):
+            raise ValueError('host_fstab_untrusted')
+    info=path.lstat()
+    if info.st_uid!=0 or info.st_mode & 0o022 or not stat.S_ISREG(info.st_mode) or info.st_size>65536:
+        raise ValueError('host_fstab_untrusted')
+    return path
+
+
+def mount_unit_state(unit, until):
+    result=subprocess.run(['/usr/bin/systemctl','show',unit,'--property=Job,InvocationID,ActiveState,SubState,Result,ControlPID'],
+        capture_output=True,env=ENV,timeout=seconds(until,5))
+    if result.returncode:raise ValueError('host_mount_start_unconfirmed')
+    values=dict(line.split('=',1) for line in result.stdout.decode().splitlines() if '=' in line)
+    if (set(values)!={'Job','InvocationID','ActiveState','SubState','Result','ControlPID'}
+            or values['Job']!='0' or values['ControlPID']!='0'
+            or values['ActiveState'] not in {'inactive','failed'}):
+        raise ValueError('host_mount_start_unconfirmed')
+    return values
+
+
 def source_mounts(value, host, until):
     """Retry only the two protected fstab targets, within the original startup budget."""
     until=min(until,time.monotonic()+70)
     processing=host.profile(value['processing_profile'],storage=False)
     tls=tls_profile(value['tls_profile'],host)
-    host.protected('/etc/fstab')
+    system_fstab()
     targets=((processing['storage_root'],False),(tls['source_root'],True))
     if len({target for target,_ in targets})!=2:raise ValueError('host_mount_targets_invalid')
     with host.host_lock(LIFECYCLE_LOCK) as acquired:
@@ -198,6 +224,7 @@ def source_mounts(value, host, until):
                 capture_output=True,env=ENV,timeout=seconds(until,5),check=True).stdout.decode().strip()
             if not re.fullmatch(r'[A-Za-z0-9_.\\-]+\.mount',escaped):raise ValueError('host_mount_unit_invalid')
             for attempt in range(3):
+                before=mount_unit_state(escaped,until)
                 try:
                     r=subprocess.run(['/usr/bin/systemctl','start',escaped],capture_output=True,env=ENV,
                         timeout=seconds(until,20))
@@ -207,6 +234,12 @@ def source_mounts(value, host, until):
                 if row() is not None:
                     check();break
                 if r.returncode==0:raise ValueError('host_mount_not_confirmed')
+                if r.returncode!=1:raise ValueError('host_mount_start_unconfirmed')
+                after=mount_unit_state(escaped,until)
+                if (after['ActiveState']!='failed' or after['SubState']!='failed' or after['Result']!='exit-code'
+                        or not re.fullmatch(r'[0-9a-f]{32}',after['InvocationID'])
+                        or int(after['InvocationID'],16)==0 or after['InvocationID']==before['InvocationID']):
+                    raise ValueError('host_mount_start_unconfirmed')
                 if attempt==2:raise ValueError('host_mount_unavailable')
                 time.sleep(seconds(until,2))
 

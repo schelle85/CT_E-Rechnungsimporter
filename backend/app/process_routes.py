@@ -55,7 +55,7 @@ class ApprovalInput(DecisionInput):
     finding_revision: int = Field(ge=0,strict=True)
     finding_key: str = Field(pattern=r"^[0-9a-f]{64}$")
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    decision: Literal["PDF","Zahlungsavis","Mahnung","ignored"]
+    decision: Literal["PDF","Zahlungsavis","Mahnung","ignored","duplicate"]
 
 
 class ProcessingInput(BaseModel):

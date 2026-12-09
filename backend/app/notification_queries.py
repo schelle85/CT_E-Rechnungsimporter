@@ -41,7 +41,7 @@ def report_cohort(engine, slot, mailbox_key, *, as_of):
         result = dict(messages=count_mails(), attachments=count_attachments(),
             unknown_open=count_attachments(ProcessQueries.unassigned()),
             stored_receipts=count_attachments(attachments.c.storage_state.in_(("stored", "duplicate")), receipt),
-            duplicates=count_attachments(attachments.c.storage_state == "duplicate"),
+            duplicates=count_attachments(sa.or_(attachments.c.storage_state == "duplicate", attachments.c.effective_status == "duplicate")),
             attachment_errors=count_attachments(sa.or_(attachments.c.effective_status == "failed",
                 attachments.c.storage_state == "failed")),
             blocked_messages=count_mails(messages.c.state == "operator_required"))

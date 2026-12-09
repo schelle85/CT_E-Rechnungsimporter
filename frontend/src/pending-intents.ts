@@ -15,7 +15,7 @@ function valid(value: unknown): value is PendingIntent {
   if (item.kind !== "approve") return false;
   const approval = item.payload;
   return Number.isSafeInteger(approval.finding_revision) && approval.finding_revision >= 0 &&
-    keyPattern.test(approval.finding_key) && keyPattern.test(approval.source_sha256) && ["PDF", "Zahlungsavis", "Mahnung", "ignored"].includes(approval.decision) &&
+    keyPattern.test(approval.finding_key) && keyPattern.test(approval.source_sha256) && ["PDF", "Zahlungsavis", "Mahnung", "ignored", "duplicate"].includes(approval.decision) &&
     Object.keys(approval).sort().join() === "decision,expected_revision,finding_key,finding_revision,request_id,source_sha256";
 }
 export function readPending(storage: IntentStorage, identity: string, messageId: string): PendingIntent | null {

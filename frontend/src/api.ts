@@ -72,7 +72,7 @@ function responseShape(path: string, method: string, data: Record<string, unknow
   if (route === "/api/admin/processing")
     return integer(data.version, 1) && typeof data.preview_enabled === "boolean" && typeof data.retry_enabled === "boolean" && typeof data.can_edit === "boolean";
   const approval = /^\/api\/attachments\/([0-9a-f]{64})\/approve$/.exec(route);
-  if (method === "POST" && approval) return key(data.correction_key) && data.attachment_key === approval[1] && typeof data.decision === "string" && typeof data.state === "string";
+  if (method === "POST" && approval) return key(data.correction_key) && data.attachment_key === approval[1] && ["PDF", "Zahlungsavis", "Mahnung", "ignored", "duplicate"].includes(String(data.decision)) && ["approved", "processing", "processed", "failed"].includes(String(data.state)) && typeof data.approved_by === "string" && integer(data.approved_at) && (data.applied_revision === null || integer(data.applied_revision));
   const retry = /^\/api\/processes\/([0-9a-f]{64})\/retry$/.exec(route);
   if (method === "POST" && retry) return key(data.request_key) && data.message_key === retry[1] && integer(data.expected_revision) && typeof data.state === "string";
   return true;

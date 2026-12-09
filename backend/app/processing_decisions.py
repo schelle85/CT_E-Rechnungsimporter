@@ -2,8 +2,9 @@
 import json
 import sqlalchemy as sa
 from app.errors import AccessError
+from app.correction_policy import allowed_decisions
 from app.process_queries import archive_boundary, key_value
-from app.processing_plan import checked_finding, correction_allowed, ProcessingError
+from app.processing_plan import checked_finding, ProcessingError
 from app.processing_state import attachments, corrections, controls, encoded, findings, messages, retries
 from app.schema import audit
 from app.storage_plan import digest
@@ -41,7 +42,7 @@ def retry_plan(connection, message, rows, now, *, lock=False):
             query=sa.select(corrections).where(corrections.c.attachment_key==row['attachment_key'])
             approved=connection.execute(query.with_for_update() if lock else query).mappings().first()
             if approved:
-                if approved['applied_revision'] is None or approved['state'] not in {'processing','failed'} or approved['decision']=='ignored':
+                if approved['applied_revision'] is None or approved['state'] not in {'processing','failed'} or approved['decision'] in {'ignored','duplicate'}:
                     return None
                 actions.append([row['attachment_key'],'decision'])
             else:
@@ -119,11 +120,11 @@ class DecisionStore:
             current=json.loads(row['effective_finding'] or row['original_finding'] or '{}')
             try:checked_finding(current,row['raw_sha256'])
             except ProcessingError:raise AccessError(409,'Aktueller Befund erlaubt keine Zuordnung.') from None
-            if (decision not in {'PDF','Zahlungsavis','Mahnung','ignored'} or message['revision']!=expected_revision
+            if (decision not in {'PDF','Zahlungsavis','Mahnung','ignored','duplicate'} or message['revision']!=expected_revision
                     or message['completed_revision']!=expected_revision or message['owner']
                     or message['state'] not in {'waiting_correction','done','failed'}
                     or message['created_at']<archive_boundary(now) or row['effective_status']!='unknown'
-                    or not correction_allowed(current) or row['effect_key'] or row['raw_sha256']!=source_sha256
+                    or decision not in allowed_decisions(current) or row['effect_key'] or row['raw_sha256']!=source_sha256
                     or row['finding_revision']!=finding_revision or digest(current)!=finding_key):
                 raise AccessError(409,'Vorgang oder Befund wurde geändert; bitte neu laden.')
             if connection.execute(sa.select(retries.c.request_key).where(retries.c.message_key==raw[0],retries.c.state=='requested').with_for_update()).first():
