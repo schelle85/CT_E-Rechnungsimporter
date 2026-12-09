@@ -3,6 +3,7 @@ ARG BACKEND_IMAGE
 FROM ${BACKEND_IMAGE}
 WORKDIR /app
 COPY backend/app/ ./app/
+COPY docs/handbuecher/Handbuch-zum-Produkt.pdf ./app/resources/handbook.pdf
 COPY backend/migrations/ ./migrations/
 COPY backend/alembic.ini backend/requirements.lock ./
 RUN python -c "import importlib.metadata as m; from pathlib import Path; assert all(m.version(n)==v for n,v in (line.split('==') for line in Path('requirements.lock').read_text().splitlines() if line.strip()))"
